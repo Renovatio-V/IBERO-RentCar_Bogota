@@ -128,6 +128,55 @@
   </nav>
 </div>
 
+<div class="modal-backdrop profile-edit-backdrop" id="profile-edit-modal" hidden>
+  <section class="profile-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title" aria-describedby="profile-edit-description">
+    <button class="close-button" type="button" id="profile-edit-close" aria-label="Cerrar ventana">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+    </button>
+    <header class="profile-edit-header">
+      <span class="profile-edit-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 4 6 6L8 22H2v-6Z"></path><path d="m12 6 6 6"></path></svg>
+      </span>
+      <div>
+        <span class="overline">CUENTA PERSONAL</span>
+        <h2 id="profile-edit-title">Editar perfil</h2>
+        <p id="profile-edit-description">Actualiza tu información personal.</p>
+      </div>
+    </header>
+    <form class="profile-edit-form" id="profile-edit-form">
+      <div class="profile-edit-fields">
+        <label>Nombre completo
+          <input type="text" name="name" value="Camila Torres" autocomplete="name">
+        </label>
+        <label>Correo electrónico
+          <input type="email" name="email" value="camila@email.com" autocomplete="email">
+        </label>
+        <label>Teléfono
+          <input type="tel" name="phone" value="+57 310 555 0182" autocomplete="tel">
+        </label>
+        <label>Tipo de documento
+          <select name="document-type" autocomplete="off">
+            <option selected>Cédula de ciudadanía</option>
+            <option>Cédula de extranjería</option>
+            <option>Pasaporte</option>
+          </select>
+        </label>
+        <label>Número de documento
+          <input type="text" name="document" value="•••••• 1842" autocomplete="off">
+        </label>
+        <label>Ciudad
+          <input type="text" name="city" value="Bogotá, Colombia" autocomplete="address-level2">
+        </label>
+      </div>
+      <p class="profile-edit-note">Los cambios aún no se guardan en tu cuenta.</p>
+      <footer class="profile-edit-actions">
+        <button class="outline-button" type="button" id="profile-edit-cancel">Cancelar</button>
+        <button class="primary" type="submit">Guardar cambios</button>
+      </footer>
+    </form>
+  </section>
+</div>
+
 <div id="toast-root"></div>
 <script src="js/main.js"></script>
 </body>

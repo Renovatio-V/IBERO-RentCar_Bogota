@@ -23,3 +23,27 @@ a{text-decoration:none;color:inherit}
 .mobile-nav a{color:#777973;background:0 0;border:0;place-items:center;gap:.1rem;width:20%;display:grid}
 .mobile-nav a.active{color:var(--yellow)}
 }
+
+.profile-edit-backdrop[hidden]{display:none}
+.profile-edit-dialog{background:var(--panel);border:1px solid #44453f;border-radius:1.15rem;width:min(680px,96vw);max-height:92vh;padding:1.75rem;position:relative;overflow-y:auto;box-shadow:0 35px 100px #0000008c}
+.profile-edit-header{align-items:center;gap:1rem;margin:0 3rem 1.5rem 0;display:flex}
+.profile-edit-icon{background:#ffdb3214;color:var(--yellow);border:1px solid #ffdb3240;border-radius:.75rem;width:3rem;height:3rem;place-items:center;display:grid;flex:none}
+.profile-edit-header h2{margin-top:.2rem;font-size:1.55rem}
+.profile-edit-header p{color:var(--muted);margin-top:.2rem;font-size:.72rem}
+.profile-edit-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;display:grid}
+.profile-edit-fields label{color:#c2c3bd;font-size:.68rem;font-weight:600}
+.profile-edit-fields input,.profile-edit-fields select{color:var(--text);color-scheme:dark;background:#191a18;border:1px solid var(--line);border-radius:.6rem;outline:0;width:100%;margin-top:.4rem;padding:.75rem .8rem;font-size:.76rem}
+.profile-edit-fields input:focus,.profile-edit-fields select:focus{border-color:var(--yellow);box-shadow:0 0 0 2px #ffdb3226}
+.profile-edit-fields option{background:var(--panel)}
+.profile-edit-note{color:var(--muted);border-top:1px solid var(--line);margin-top:1.35rem;padding-top:1rem;font-size:.65rem}
+.profile-edit-actions{justify-content:flex-end;gap:.65rem;margin-top:1.25rem;display:flex}
+.profile-edit-actions .primary{justify-content:center;align-items:center;min-height:2.7rem;padding:.7rem 1rem;font-size:.72rem}
+@media (width<=560px){
+.profile-edit-dialog{width:100%;padding:1.35rem 1rem}
+.profile-edit-header{gap:.7rem;margin-bottom:1.2rem}
+.profile-edit-header h2{font-size:1.3rem}
+.profile-edit-fields{grid-template-columns:1fr;gap:.8rem}
+.profile-edit-actions{flex-direction:column-reverse}
+.profile-edit-actions button{width:100%;justify-content:center}
+.page-header>#edit-profile{display:flex}
+}

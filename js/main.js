@@ -171,4 +171,37 @@
       window.location.href = 'dashboard.html';
     });
   }
+
+  /* Editor visual del perfil: los cambios no se persisten */
+  var editProfileButton = document.getElementById('edit-profile'),
+      profileEditModal = document.getElementById('profile-edit-modal');
+  if (editProfileButton && profileEditModal) {
+    var closeProfileEditor = profileEditModal.querySelector('#profile-edit-close'),
+        cancelProfileEditor = profileEditModal.querySelector('#profile-edit-cancel'),
+        profileEditForm = profileEditModal.querySelector('#profile-edit-form'),
+        previousFocus;
+
+    function closeProfileEdit() {
+      profileEditModal.hidden = true;
+      if (previousFocus) previousFocus.focus();
+    }
+
+    editProfileButton.addEventListener('click', function () {
+      previousFocus = document.activeElement;
+      profileEditModal.hidden = false;
+      profileEditModal.querySelector('input').focus();
+    });
+    closeProfileEditor.addEventListener('click', closeProfileEdit);
+    cancelProfileEditor.addEventListener('click', closeProfileEdit);
+    profileEditModal.addEventListener('click', function (e) {
+      if (e.target === profileEditModal) closeProfileEdit();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !profileEditModal.hidden) closeProfileEdit();
+    });
+    profileEditForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      showToast('Edición de perfil', 'Los cambios aún no se guardan.');
+    });
+  }
 })();

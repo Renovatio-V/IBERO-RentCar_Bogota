@@ -11,6 +11,7 @@ Prototipo web de una experiencia de alquiler de vehículos en Bogotá. Incluye p
 - Inicio con vehículos recomendados y formulario de búsqueda.
 - Catálogo con filtros por tipo, marca y color.
 - Modal de reserva de demostración con fechas, opciones de entrega y cálculo estimado.
+- Ventana flotante para editar visualmente el perfil; los cambios no se guardan.
 - Páginas de inicio de sesión, viajes, billetera y perfil.
 - Diseño adaptable a distintos tamaños de pantalla.
 
