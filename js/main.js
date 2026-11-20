@@ -3,10 +3,10 @@
   'use strict';
 
   var CARS = {
-    duster: { name: 'Renault Duster', meta: 'SUV · Gris', rating: '4.9', trips: '64 viajes', price: 185000, img: 'assets/img/renault-duster.jpg' },
-    cx30:   { name: 'Mazda CX-30',    meta: 'SUV · Plata', rating: '4.8', trips: '47 viajes', price: 230000, img: 'assets/img/mazda-cx30.jpg' },
-    onix:   { name: 'Chevrolet Onix', meta: 'Compacto · Negro', rating: '4.7', trips: '81 viajes', price: 145000, img: 'assets/img/chevrolet-onix.jpg' },
-    mini:   { name: 'MINI Cooper',    meta: 'Premium · Blanco', rating: '4.9', trips: '32 viajes', price: 275000, img: 'assets/img/mini-cooper.jpg' }
+    duster: { name: 'Renault Duster', meta: 'SUV · Gris', rating: '4.9', trips: '64 viajes', price: 185000, img: 'assets/img/renault-duster.jpg', seats: '5 puestos', transmission: 'Automático', mileage: 'Ilimitados', year: '2024', fuel: 'Gasolina' },
+    cx30:   { name: 'Mazda CX-30',    meta: 'SUV · Plata', rating: '4.8', trips: '47 viajes', price: 230000, img: 'assets/img/mazda-cx30.jpg', seats: '5 puestos', transmission: 'Automático', mileage: '250 km/día', year: '2024', fuel: 'Gasolina' },
+    onix:   { name: 'Chevrolet Onix', meta: 'Compacto · Negro', rating: '4.7', trips: '81 viajes', price: 145000, img: 'assets/img/chevrolet-onix.jpg', seats: '5 puestos', transmission: 'Mecánico', mileage: '200 km/día', year: '2023', fuel: 'Gasolina' },
+    mini:   { name: 'MINI Cooper',    meta: 'Premium · Blanco', rating: '4.9', trips: '32 viajes', price: 275000, img: 'assets/img/mini-cooper.jpg', seats: '4 puestos', transmission: 'Automático', mileage: '200 km/día', year: '2024', fuel: 'Gasolina' }
   };
   var SERVICE_RATE = 0.08, DELIVERY_FEE = 25000;
 
@@ -35,6 +35,59 @@
       '<div><b>' + title + '</b><small>' + sub + '</small></div>' +
       '<button type="button" aria-label="Cerrar" onclick="this.parentNode.remove()">' + icon(I.close, 16) + '</button></div>';
     setTimeout(function () { root.innerHTML = ''; }, 6000);
+  }
+
+  function openDetail(key) {
+    var car = CARS[key];
+    var root = document.getElementById('modal-root');
+    if (!car || !root) return;
+
+    root.innerHTML =
+      '<div class="modal-backdrop"><section class="car-detail-modal" role="dialog" aria-modal="true" aria-label="Detalles de ' + car.name + '">' +
+        '<button class="close-button" type="button" aria-label="Cerrar" id="detail-close">' + icon(I.close) + '</button>' +
+        '<div class="detail-gallery">' +
+          '<button class="detail-main-image" type="button" id="detail-image" aria-label="Ver imagen completa">' +
+            '<img alt="' + car.name + '" src="' + car.img + '">' +
+          '</button>' +
+          '<div class="detail-thumbnails" aria-label="Galería del vehículo">' +
+            '<button type="button" class="detail-thumbnail selected" data-src="' + car.img + '" aria-label="Imagen principal"><img alt="" src="' + car.img + '"></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="detail-content">' +
+          '<div class="detail-heading"><div><span class="overline">' + car.meta + '</span><h2>' + car.name + '</h2></div>' +
+            '<div class="rating">' + icon(I.star, 14) + car.rating + ' <small>' + car.trips + '</small></div></div>' +
+          '<div class="detail-spec-grid">' +
+            '<div><small>PUESTOS</small><strong>' + car.seats + '</strong></div>' +
+            '<div><small>CAJA</small><strong>' + car.transmission + '</strong></div>' +
+            '<div><small>KILOMETRAJE</small><strong>' + car.mileage + '</strong></div>' +
+            '<div><small>AÑO</small><strong>' + car.year + '</strong></div>' +
+            '<div><small>COMBUSTIBLE</small><strong>' + car.fuel + '</strong></div>' +
+            '<div><small>TIPO</small><strong>' + car.meta.split(' · ')[0] + '</strong></div>' +
+          '</div>' +
+          '<div class="detail-footer"><div><small>DESDE</small><strong>' + fmt(car.price) + '</strong><span> / día</span></div>' +
+            '<button class="primary" type="button" id="detail-book">Alquilar vehículo ' + icon(I.arrow) + '</button></div>' +
+        '</div></section></div>';
+
+    var backdrop = root.firstElementChild;
+    var modal = backdrop.firstElementChild;
+    var close = function () { root.innerHTML = ''; };
+
+    backdrop.querySelector('#detail-close').onclick = close;
+    backdrop.onclick = function (e) { if (e.target === backdrop) close(); };
+    backdrop.querySelector('#detail-book').onclick = function () {
+      close();
+      openBooking(key);
+    };
+    backdrop.querySelector('#detail-image').onclick = function () {
+      var imageModal = document.createElement('div');
+      imageModal.className = 'image-lightbox';
+      imageModal.setAttribute('role', 'dialog');
+      imageModal.setAttribute('aria-modal', 'true');
+      imageModal.innerHTML = '<button type="button" aria-label="Cerrar imagen">' + icon(I.close) + '</button><img alt="' + car.name + '" src="' + car.img + '">';
+      backdrop.appendChild(imageModal);
+      imageModal.querySelector('button').onclick = function () { imageModal.remove(); };
+      imageModal.onclick = function (e) { if (e.target === imageModal) imageModal.remove(); };
+    };
   }
 
   function openBooking(key) {
@@ -117,7 +170,7 @@
   document.querySelectorAll('.car-card').forEach(function (card) {
     card.addEventListener('click', function (e) {
       if (e.target.closest('.favorite')) return;
-      openBooking(card.dataset.car);
+      openDetail(card.dataset.car);
     });
   });
   document.querySelectorAll('.favorite').forEach(function (btn) {
