@@ -3,10 +3,26 @@
   'use strict';
 
   var CARS = {
-    duster: { name: 'Renault Duster', meta: 'SUV · Gris', rating: '4.9', trips: '64 viajes', price: 185000, img: 'assets/img/renault-duster.jpg', seats: '5 puestos', transmission: 'Automático', mileage: 'Ilimitados', year: '2024', fuel: 'Gasolina' },
-    cx30:   { name: 'Mazda CX-30',    meta: 'SUV · Plata', rating: '4.8', trips: '47 viajes', price: 230000, img: 'assets/img/mazda-cx30.jpg', seats: '5 puestos', transmission: 'Automático', mileage: '250 km/día', year: '2024', fuel: 'Gasolina' },
-    onix:   { name: 'Chevrolet Onix', meta: 'Compacto · Negro', rating: '4.7', trips: '81 viajes', price: 145000, img: 'assets/img/chevrolet-onix.jpg', seats: '5 puestos', transmission: 'Mecánico', mileage: '200 km/día', year: '2023', fuel: 'Gasolina' },
-    mini:   { name: 'MINI Cooper',    meta: 'Premium · Blanco', rating: '4.9', trips: '32 viajes', price: 275000, img: 'assets/img/mini-cooper.jpg', seats: '4 puestos', transmission: 'Automático', mileage: '200 km/día', year: '2024', fuel: 'Gasolina' }
+    duster: { name: 'Renault Duster', meta: 'SUV · Gris', rating: '4.9', trips: '64 viajes', price: 185000, img: 'assets/img/renault-duster.jpg', images: [
+      { src: 'assets/img/renault-duster.jpg', alt: 'Renault Duster 2024, vista frontal' },
+      { src: 'assets/img/duster-rear-angle.jpg', alt: 'Renault Duster 2024, vista trasera' },
+      { src: 'assets/img/duster-front-angle.jpg', alt: 'Renault Duster 2024, vista frontal lateral' }
+    ], seats: '5 puestos', transmission: 'Automático', mileage: 'Ilimitados', year: '2024', fuel: 'Gasolina' },
+    cx30:   { name: 'Mazda CX-30',    meta: 'SUV · Plata', rating: '4.8', trips: '47 viajes', price: 230000, img: 'assets/img/mazda-cx30.jpg', images: [
+      { src: 'assets/img/mazda-cx30.jpg', alt: 'Mazda CX-30, vista frontal' },
+      { src: 'assets/img/mazda-cx30-rear.jpg', alt: 'Mazda CX-30, vista trasera' },
+      { src: 'assets/img/mazda-cx30-front-angle.jpg', alt: 'Mazda CX-30, vista frontal lateral' }
+    ], seats: '5 puestos', transmission: 'Automático', mileage: '250 km/día', year: '2024', fuel: 'Gasolina' },
+    onix:   { name: 'Chevrolet Onix', meta: 'Compacto · Negro', rating: '4.7', trips: '81 viajes', price: 145000, img: 'assets/img/chevrolet-onix.jpg', images: [
+      { src: 'assets/img/chevrolet-onix.jpg', alt: 'Chevrolet Onix 2023, vista frontal' },
+      { src: 'assets/img/chevrolet-onix-angle.jpg', alt: 'Chevrolet Onix, vista frontal lateral' },
+      { src: 'assets/img/chevrolet-onix-2022.jpg', alt: 'Chevrolet Onix, vista lateral' }
+    ], seats: '5 puestos', transmission: 'Mecánico', mileage: '200 km/día', year: '2023', fuel: 'Gasolina' },
+    mini:   { name: 'MINI Cooper',    meta: 'Premium · Blanco', rating: '4.9', trips: '32 viajes', price: 275000, img: 'assets/img/mini-cooper.jpg', images: [
+      { src: 'assets/img/mini-cooper.jpg', alt: 'MINI Cooper 2024, vista frontal' },
+      { src: 'assets/img/mini-cooper-rear.jpg', alt: 'MINI Cooper 2024, vista trasera' },
+      { src: 'assets/img/mini-cooper-angle.jpg', alt: 'MINI Cooper 2024, vista lateral' }
+    ], seats: '4 puestos', transmission: 'Automático', mileage: '200 km/día', year: '2024', fuel: 'Gasolina' }
   };
   var SERVICE_RATE = 0.08, DELIVERY_FEE = 25000;
 
@@ -41,16 +57,20 @@
     var car = CARS[key];
     var root = document.getElementById('modal-root');
     if (!car || !root) return;
+    var images = car.images || [{ src: car.img, alt: car.name }];
 
     root.innerHTML =
       '<div class="modal-backdrop"><section class="car-detail-modal" role="dialog" aria-modal="true" aria-label="Detalles de ' + car.name + '">' +
         '<button class="close-button" type="button" aria-label="Cerrar" id="detail-close">' + icon(I.close) + '</button>' +
         '<div class="detail-gallery">' +
           '<button class="detail-main-image" type="button" id="detail-image" aria-label="Ver imagen completa">' +
-            '<img alt="' + car.name + '" src="' + car.img + '">' +
+            '<img alt="' + images[0].alt + '" src="' + images[0].src + '">' +
           '</button>' +
           '<div class="detail-thumbnails" aria-label="Galería del vehículo">' +
-            '<button type="button" class="detail-thumbnail selected" data-src="' + car.img + '" aria-label="Imagen principal"><img alt="" src="' + car.img + '"></button>' +
+            images.map(function (image, index) {
+              return '<button type="button" class="detail-thumbnail' + (index === 0 ? ' selected' : '') + '" data-index="' + index + '" aria-label="Vista ' + (index + 1) + ' de ' + car.name + '" aria-pressed="' + (index === 0) + '">' +
+                '<img alt="" src="' + image.src + '"></button>';
+            }).join('') +
           '</div>' +
         '</div>' +
         '<div class="detail-content">' +
@@ -70,10 +90,24 @@
 
     var backdrop = root.firstElementChild;
     var modal = backdrop.firstElementChild;
+    var activeImageIndex = 0;
+    var mainImage = backdrop.querySelector('#detail-image img');
     var close = function () { root.innerHTML = ''; };
 
     backdrop.querySelector('#detail-close').onclick = close;
     backdrop.onclick = function (e) { if (e.target === backdrop) close(); };
+    backdrop.querySelectorAll('.detail-thumbnail').forEach(function (thumb) {
+      thumb.onclick = function () {
+        activeImageIndex = Number(thumb.dataset.index);
+        mainImage.src = images[activeImageIndex].src;
+        mainImage.alt = images[activeImageIndex].alt;
+        backdrop.querySelectorAll('.detail-thumbnail').forEach(function (item) {
+          var selected = item === thumb;
+          item.classList.toggle('selected', selected);
+          item.setAttribute('aria-pressed', selected);
+        });
+      };
+    });
     backdrop.querySelector('#detail-book').onclick = function () {
       close();
       openBooking(key);
@@ -83,7 +117,7 @@
       imageModal.className = 'image-lightbox';
       imageModal.setAttribute('role', 'dialog');
       imageModal.setAttribute('aria-modal', 'true');
-      imageModal.innerHTML = '<button type="button" aria-label="Cerrar imagen">' + icon(I.close) + '</button><img alt="' + car.name + '" src="' + car.img + '">';
+      imageModal.innerHTML = '<button type="button" aria-label="Cerrar imagen">' + icon(I.close) + '</button><img alt="' + images[activeImageIndex].alt + '" src="' + images[activeImageIndex].src + '">';
       backdrop.appendChild(imageModal);
       imageModal.querySelector('button').onclick = function () { imageModal.remove(); };
       imageModal.onclick = function (e) { if (e.target === imageModal) imageModal.remove(); };

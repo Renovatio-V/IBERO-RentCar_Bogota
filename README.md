@@ -43,3 +43,12 @@ Clona el repositorio y abre `index.html` en un navegador para ver el inicio de s
 └── js/
     └── main.js      # Interacciones de la interfaz
 ```
+
+## Créditos de imágenes
+
+Las fotos de las galerías muestran los mismos modelos indicados en el catálogo. Se obtuvieron de Wikimedia Commons y se distribuyen bajo las licencias indicadas:
+
+- Renault Duster / Dacia Duster III: fotos [1X7A2015](https://commons.wikimedia.org/wiki/File:Dacia_Duster_III_GIMS_2024_1X7A2015.jpg), [1X7A2016](https://commons.wikimedia.org/wiki/File:Dacia_Duster_III_GIMS_2024_1X7A2016.jpg) y [1X7A2248](https://commons.wikimedia.org/wiki/File:Dacia_Duster_III_GIMS_2024_1X7A2248.jpg), por Alexander Migl, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Mazda CX-30: fotos [2024](https://commons.wikimedia.org/wiki/File:2024_Mazda_CX-30_Select_in_Platinum_Quartz,_front_left.jpg), [frontal](https://commons.wikimedia.org/wiki/File:2021_Mazda_CX-30_SKYACTIV-G_front.jpg) y [trasera](https://commons.wikimedia.org/wiki/File:2021_Mazda_CX-30_SKYACTIV-G_rear.jpg), por Mr.choppers y LuvsMG481, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Chevrolet Onix: fotos [2023](https://commons.wikimedia.org/wiki/File:2023_Chevrolet_Onix_1.2_Ecotec_MT.jpg), [2022 LT](https://commons.wikimedia.org/wiki/File:2022_Chevrolet_Onix_1.2_LT_hatchback.jpg) y [2022 1.2](https://commons.wikimedia.org/wiki/File:2022_Chevrolet_Onix_1.2.jpg), por Just a Man y Maxi-Napo-99, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- MINI Cooper: fotos [2024](https://commons.wikimedia.org/wiki/File:2024_Mini_Cooper_S.jpg), [2024 trasera](https://commons.wikimedia.org/wiki/File:2024_Mini_Cooper_S_2.jpg) y [F66](https://commons.wikimedia.org/wiki/File:Mini_Hatch_(F66)_IMG_8785.jpg), por Calreyn88 y Alexander-93, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
