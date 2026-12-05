@@ -291,4 +291,127 @@
       showToast('Edición de perfil', 'Los cambios aún no se guardan.');
     });
   }
+
+  var paymentModalRoot = document.getElementById('modal-root'),
+      addPaymentButtons = document.querySelectorAll('#add-card, #add-card-2'),
+      addCardTile = document.getElementById('add-card-2');
+
+  function openAddPayment() {
+    if (!paymentModalRoot) return;
+
+    var previousFocus = document.activeElement;
+    paymentModalRoot.innerHTML =
+      '<div class="modal-backdrop payment-backdrop">' +
+        '<section class="profile-edit-dialog payment-dialog" role="dialog" aria-modal="true" aria-labelledby="payment-title" aria-describedby="payment-description">' +
+          '<button class="close-button" type="button" aria-label="Cerrar ventana" data-payment-close>' + icon(I.close) + '</button>' +
+          '<header class="profile-edit-header">' +
+            '<span class="profile-edit-icon">' + icon('<path d="M3 7h18v10H3z"></path><path d="M3 11h18"></path>') + '</span>' +
+            '<div><span class="overline">PAGOS SEGUROS</span><h2 id="payment-title">Agregar método de pago</h2>' +
+              '<p id="payment-description">Ingresa los datos de tu tarjeta de crédito o débito.</p></div>' +
+          '</header>' +
+          '<form id="payment-form">' +
+            '<div class="profile-edit-fields payment-fields">' +
+              '<label class="field-wide">Nombre del titular' +
+                '<input type="text" name="cardholder" autocomplete="cc-name" required minlength="2" placeholder="Como aparece en la tarjeta"></label>' +
+              '<label class="field-wide">Número de tarjeta' +
+                '<input type="text" name="card-number" inputmode="numeric" autocomplete="cc-number" required maxlength="23" pattern="[0-9 ]{12,23}" placeholder="0000 0000 0000 0000" aria-describedby="payment-number-help"></label>' +
+              '<label>Vencimiento' +
+                '<input type="month" name="expiry" autocomplete="cc-exp" required></label>' +
+              '<label>Código de seguridad' +
+                '<input type="text" name="security-code" inputmode="numeric" autocomplete="cc-csc" required pattern="[0-9]{3,4}" maxlength="4" placeholder="CVV"></label>' +
+            '</div>' +
+            '<p class="profile-edit-note" id="payment-number-help">Este prototipo solo muestra la tarjeta en esta pantalla. No guardamos los datos ni procesamos pagos.</p>' +
+            '<footer class="profile-edit-actions">' +
+              '<button class="outline-button" type="button" data-payment-close>Cancelar</button>' +
+              '<button class="primary" type="submit">Agregar tarjeta</button>' +
+            '</footer>' +
+          '</form>' +
+        '</section>' +
+      '</div>';
+
+    var backdrop = paymentModalRoot.firstElementChild,
+        form = backdrop.querySelector('#payment-form'),
+        numberInput = form.elements['card-number'],
+        expiryInput = form.elements.expiry;
+
+    function close() {
+      document.removeEventListener('keydown', onPaymentEscape);
+      paymentModalRoot.innerHTML = '';
+      if (previousFocus && previousFocus.focus) previousFocus.focus();
+    }
+
+    function onPaymentEscape(e) {
+      if (e.key === 'Escape' && paymentModalRoot.firstElementChild === backdrop) close();
+    }
+
+    backdrop.querySelectorAll('[data-payment-close]').forEach(function (button) {
+      button.addEventListener('click', close);
+    });
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) close();
+    });
+    document.addEventListener('keydown', onPaymentEscape);
+    numberInput.addEventListener('input', function () {
+      numberInput.setCustomValidity('');
+    });
+    expiryInput.addEventListener('input', function () {
+      expiryInput.setCustomValidity('');
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var digits = numberInput.value.replace(/\s/g, ''),
+          expiryParts = expiryInput.value.split('-'),
+          expiryDate = new Date(Number(expiryParts[0]), Number(expiryParts[1]), 1),
+          currentMonth = new Date();
+
+      numberInput.setCustomValidity(digits.length >= 12 && digits.length <= 19 ? '' : 'Ingresa un número de tarjeta válido.');
+      expiryInput.setCustomValidity(expiryParts.length === 2 && expiryDate > new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1) ? '' : 'Elige una fecha de vencimiento futura.');
+      if (!form.reportValidity()) return;
+
+      var card = document.createElement('article'),
+          brand = document.createElement('div'),
+          chip = document.createElement('span'),
+          brandName = document.createElement('b'),
+          cardNumber = document.createElement('p'),
+          details = document.createElement('div'),
+          holder = document.createElement('span'),
+          holderLabel = document.createElement('small'),
+          holderName = document.createTextNode(form.elements.cardholder.value.trim().toUpperCase()),
+          expiry = document.createElement('span'),
+          expiryLabel = document.createElement('small'),
+          expiryValue = document.createTextNode(expiryParts[1] + '/' + expiryParts[0].slice(-2)),
+          badge = document.createElement('em'),
+          brandText = digits.charAt(0) === '4' ? 'VISA' : (/^[25]/.test(digits) ? 'MASTERCARD' : 'TARJETA');
+
+      card.className = 'credit-card alternate';
+      brand.className = 'card-brand';
+      chip.className = 'chip';
+      brandName.textContent = brandText;
+      brand.appendChild(chip);
+      brand.appendChild(brandName);
+      cardNumber.textContent = '•••• •••• •••• ' + digits.slice(-4);
+      holderLabel.textContent = 'TITULAR';
+      holder.appendChild(holderLabel);
+      holder.appendChild(holderName);
+      expiryLabel.textContent = 'VENCE';
+      expiry.appendChild(expiryLabel);
+      expiry.appendChild(expiryValue);
+      details.appendChild(holder);
+      details.appendChild(expiry);
+      badge.textContent = 'NUEVA';
+      card.appendChild(brand);
+      card.appendChild(cardNumber);
+      card.appendChild(details);
+      card.appendChild(badge);
+      if (addCardTile) addCardTile.parentNode.insertBefore(card, addCardTile);
+
+      close();
+      showToast('Método agregado', 'Tarjeta terminada en ' + digits.slice(-4) + ' disponible en esta pantalla.');
+    });
+    form.elements.cardholder.focus();
+  }
+
+  addPaymentButtons.forEach(function (button) {
+    button.addEventListener('click', openAddPayment);
+  });
 })();
