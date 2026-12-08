@@ -43,6 +43,89 @@
     arrow: '<path d="m5 12 14 0m-5-5 5 5-5 5"></path>'
   };
 
+  var notificationToggle = document.getElementById('notification-toggle'),
+      notificationPanel = document.getElementById('notifications-panel');
+  if (notificationToggle && notificationPanel) {
+    var notificationTabs = Array.prototype.slice.call(notificationPanel.querySelectorAll('[role="tab"]')),
+        notificationBadge = notificationToggle.querySelector('.notification-badge');
+
+    function updateInboxCount(panelId, tab) {
+      var unreadCount = notificationPanel.querySelectorAll('#' + panelId + ' [data-inbox-item].is-unread').length,
+          count = tab.querySelector('.notification-tab-count');
+      count.textContent = unreadCount;
+      if (panelId === 'notifications-content') {
+        notificationBadge.textContent = unreadCount;
+        notificationBadge.hidden = unreadCount === 0;
+        notificationToggle.setAttribute('aria-label', unreadCount ?
+          'Notificaciones, ' + unreadCount + ' sin leer' : 'Notificaciones');
+      }
+    }
+
+    function selectNotificationTab(selectedTab, moveFocus) {
+      notificationTabs.forEach(function (tab) {
+        var selected = tab === selectedTab;
+        tab.setAttribute('aria-selected', selected);
+        tab.tabIndex = selected ? 0 : -1;
+        notificationPanel.querySelector('#' + tab.getAttribute('aria-controls')).hidden = !selected;
+      });
+      if (moveFocus) selectedTab.focus();
+    }
+
+    function closeNotifications(restoreFocus) {
+      notificationPanel.hidden = true;
+      notificationToggle.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) notificationToggle.focus();
+    }
+
+    notificationToggle.addEventListener('click', function () {
+      var opening = notificationPanel.hidden;
+      notificationPanel.hidden = !opening;
+      notificationToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (opening) notificationTabs.find(function (tab) {
+        return tab.getAttribute('aria-selected') === 'true';
+      }).focus();
+    });
+    notificationPanel.querySelector('.notification-close').addEventListener('click', function () {
+      closeNotifications(true);
+    });
+    notificationPanel.addEventListener('click', function (e) {
+      var item = e.target.closest('[data-inbox-item]');
+      if (item) {
+        item.classList.remove('is-unread');
+        item.querySelector('.notification-unread').removeAttribute('aria-label');
+        notificationTabs.forEach(function (tab) {
+          updateInboxCount(tab.getAttribute('aria-controls'), tab);
+        });
+      }
+      if (e.target.closest('[data-mark-all]')) {
+        notificationPanel.querySelectorAll('#notifications-content [data-inbox-item].is-unread').forEach(function (unreadItem) {
+          unreadItem.classList.remove('is-unread');
+          unreadItem.querySelector('.notification-unread').removeAttribute('aria-label');
+        });
+        updateInboxCount('notifications-content', notificationTabs[0]);
+      }
+    });
+    notificationTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () { selectNotificationTab(tab, false); });
+      tab.addEventListener('keydown', function (e) {
+        var index = notificationTabs.indexOf(tab), nextIndex;
+        if (e.key === 'ArrowRight') nextIndex = (index + 1) % notificationTabs.length;
+        else if (e.key === 'ArrowLeft') nextIndex = (index + notificationTabs.length - 1) % notificationTabs.length;
+        else if (e.key === 'Home') nextIndex = 0;
+        else if (e.key === 'End') nextIndex = notificationTabs.length - 1;
+        else return;
+        e.preventDefault();
+        selectNotificationTab(notificationTabs[nextIndex], true);
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!notificationPanel.hidden && !e.target.closest('.notification-menu')) closeNotifications(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !notificationPanel.hidden) closeNotifications(true);
+    });
+  }
+
   function showToast(title, sub) {
     var root = document.getElementById('toast-root');
     if (!root) return;
