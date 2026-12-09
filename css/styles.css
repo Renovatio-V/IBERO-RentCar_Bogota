@@ -278,3 +278,35 @@ a{text-decoration:none;color:inherit}
   .profile-main .stat-grid article span{font-size:.58rem}
   .level-progress-meta{margin-top:.7rem}
 }
+
+/* Readable supporting text on the profile page */
+.profile-page .overline{font-size:.75rem}
+.profile-page .brand small,.profile-page .side-profile small{font-size:.75rem}
+.profile-page .sidebar-help>span{font-size:.8rem}
+.profile-page .sidebar-help b{font-size:.9rem}
+.profile-page .sidebar-help small{font-size:.8rem}
+.profile-page .sidebar-help button{font-size:.8rem}
+.profile-page .side-profile b{font-size:.85rem}
+.profile-page .crumb{font-size:.75rem}
+.profile-page .mini-profile{font-size:.85rem}
+.profile-page .page-header p{font-size:.875rem}
+.profile-page .outline-button{font-size:.875rem}
+.profile-page .profile-card>p{font-size:.875rem}
+.profile-page .member{font-size:.75rem}
+.profile-page .profile-details span{font-size:.8rem}
+.profile-page .profile-details b{font-size:.875rem}
+.profile-page .logout-button{font-size:.875rem}
+.profile-page .journey-achievement-heading p{font-size:.875rem}
+.profile-page .profile-main .stat-grid article span{font-size:.875rem}
+.profile-page .profile-main .stat-grid article small{font-size:.75rem}
+.profile-page .level-card p{font-size:.875rem}
+.profile-page .level-progress-meta span{font-size:.75rem}
+.profile-page .level-progress-meta b{font-size:.875rem}
+.profile-page .level-card .level-progress-values{font-size:.75rem}
+.profile-page .settings-list button b{font-size:.875rem}
+.profile-page .settings-list button small{font-size:.78rem}
+@media (width<=560px){
+  .profile-page .journey-achievement-heading p{font-size:.8rem}
+  .profile-page .profile-main .stat-grid article span{font-size:.8rem}
+  .profile-page .mobile-nav small{font-size:.75rem}
+}
