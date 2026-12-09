@@ -314,3 +314,24 @@ a{text-decoration:none;color:inherit}
 .credit-card .card-delete{z-index:3;position:absolute;right:.85rem;bottom:.85rem;width:2.5rem;height:2.5rem;color:#76241c;background:#ffffff80;border:1px solid #00000030;border-radius:.7rem;place-items:center;display:grid;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
 .credit-card .card-delete:hover{color:#fff;background:#8b2a20;border-color:#8b2a20}
 .credit-card .card-delete:focus-visible{outline:3px solid #25251f;outline-offset:2px}
+.card-delete-dialog{width:min(540px,96vw)}
+.card-delete-dialog .profile-edit-header{margin-right:2.4rem}
+.delete-card-icon{background:#a83b3218;border-color:#a83b3240;color:#ffaaa0}
+.delete-card-preview{background:linear-gradient(125deg,#ffdb32,#ffe66a);border:1px solid #fff09a;border-radius:.9rem;color:var(--ink);padding:1rem 1.15rem;position:relative;overflow:hidden;box-shadow:0 12px 30px #ffdb3212}
+.delete-card-preview:after{content:"R";color:#00000012;font:800 9rem Manrope;position:absolute;bottom:-3.6rem;right:.4rem;pointer-events:none}
+.delete-card-preview-top,.delete-card-preview-details{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.delete-card-preview-top>b{letter-spacing:.08em;font:800 .85rem Manrope}
+.delete-card-preview-top>span{border:1px solid #00000040;border-radius:1rem;padding:.2rem .5rem;font-size:.62rem;font-weight:800;letter-spacing:.08em}
+.delete-card-preview>strong{letter-spacing:.1em;position:relative;z-index:1;display:block;margin:1.05rem 0;font:700 1.05rem Manrope}
+.delete-card-preview-details>span{min-width:0;display:grid;gap:.12rem}
+.delete-card-preview-details small{font-size:.68rem;letter-spacing:.1em;opacity:.7}
+.delete-card-preview-details b{font-size:.8rem}
+.delete-card-impact{color:#d7d8d1;background:#ffdb320c;border:1px solid #ffdb3226;border-left:3px solid var(--yellow);border-radius:.6rem;margin-top:1rem;padding:.8rem .9rem;font-size:.875rem;line-height:1.5}
+.delete-card-confirm{color:#fff;background:#9c352b;border:1px solid #c34a3d;border-radius:.65rem;align-items:center;justify-content:center;gap:.5rem;padding:.7rem 1rem;font-size:.875rem;font-weight:800;display:inline-flex}
+.delete-card-confirm:hover{background:#b43e33}
+.delete-card-confirm:focus-visible,.card-delete-dialog .close-button:focus-visible,.card-delete-dialog [data-delete-card-close]:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+@media (width<=560px){
+  .card-delete-dialog .profile-edit-header h2{max-width:15rem;font-size:1.2rem}
+  .delete-card-preview{padding:.9rem}
+  .delete-card-preview>strong{font-size:.95rem}
+}

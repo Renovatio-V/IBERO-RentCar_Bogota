@@ -530,18 +530,80 @@
     return button;
   }
 
-  if (walletGrid) {
-    walletGrid.addEventListener('click', function (e) {
-      var deleteButton = e.target.closest('[data-card-delete]');
-      if (!deleteButton || !walletGrid.contains(deleteButton)) return;
+  function openDeleteCardConfirmation(card, deleteButton) {
+    if (!paymentModalRoot) {
+      console.error('Card deletion confirmation cannot be opened because #modal-root is missing.');
+      return;
+    }
 
-      var card = deleteButton.closest('.credit-card'),
-          brand = deleteButton.getAttribute('data-card-brand'),
-          lastFour = deleteButton.getAttribute('data-card-last-four'),
-          badge = card && card.querySelector('em'),
-          wasPrimary = badge && badge.textContent === 'PRINCIPAL';
-      if (!card || !window.confirm('¿Eliminar la tarjeta ' + brand + ' que termina en ' + lastFour + '? Los movimientos anteriores se conservarán.')) return;
+    var brand = deleteButton.getAttribute('data-card-brand'),
+        lastFour = deleteButton.getAttribute('data-card-last-four'),
+        cardBrand = card.querySelector('.card-brand b'),
+        cardNumber = card.querySelector('.credit-card > p'),
+        cardDetails = card.querySelector('.credit-card > div:last-of-type'),
+        holder = cardDetails && cardDetails.children[0],
+        expiry = cardDetails && cardDetails.children[1],
+        badge = card.querySelector('em'),
+        wasPrimary = badge && badge.textContent === 'PRINCIPAL',
+        hasReplacement = Array.prototype.some.call(walletGrid.querySelectorAll('.credit-card'), function (savedCard) {
+          return savedCard !== card;
+        });
 
+    if (!brand || !lastFour || !cardBrand || !cardNumber || !holder || !expiry) {
+      console.error('Card deletion confirmation cannot be opened because the selected card is incomplete.');
+      return;
+    }
+
+    var previousFocus = deleteButton;
+    paymentModalRoot.innerHTML =
+      '<div class="modal-backdrop payment-backdrop card-delete-backdrop">' +
+        '<section class="profile-edit-dialog payment-dialog card-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-card-title" aria-describedby="delete-card-description delete-card-impact">' +
+          '<button class="close-button" type="button" aria-label="Cerrar ventana" data-delete-card-close>' + icon(I.close) + '</button>' +
+          '<header class="profile-edit-header">' +
+            '<span class="profile-edit-icon delete-card-icon">' + icon(I.trash) + '</span>' +
+            '<div><span class="overline">GESTIÓN DE TARJETAS</span><h2 id="delete-card-title">¿Eliminar este método de pago?</h2>' +
+              '<p id="delete-card-description">Revisa la tarjeta antes de quitarla de tu billetera.</p></div>' +
+          '</header>' +
+          '<div class="delete-card-preview">' +
+            '<div class="delete-card-preview-top"><b data-delete-card-brand></b><span data-delete-card-primary>PRINCIPAL</span></div>' +
+            '<strong data-delete-card-number></strong>' +
+            '<div class="delete-card-preview-details">' +
+              '<span><small>TITULAR</small><b data-delete-card-holder></b></span>' +
+              '<span><small>VENCE</small><b data-delete-card-expiry></b></span>' +
+            '</div>' +
+          '</div>' +
+          '<p class="delete-card-impact" id="delete-card-impact"></p>' +
+          '<footer class="profile-edit-actions">' +
+            '<button class="outline-button" type="button" data-delete-card-close>Conservar tarjeta</button>' +
+            '<button class="delete-card-confirm" type="button">Eliminar tarjeta</button>' +
+          '</footer>' +
+        '</section>' +
+      '</div>';
+
+    var backdrop = paymentModalRoot.firstElementChild,
+        dialog = backdrop.querySelector('.card-delete-dialog'),
+        primaryBadge = dialog.querySelector('[data-delete-card-primary]'),
+        impact = wasPrimary ?
+          (hasReplacement ?
+            'Esta es tu tarjeta principal. Otra tarjeta guardada pasará a ser la principal. Tus movimientos anteriores se conservarán.' :
+            'Esta es tu tarjeta principal. Al eliminarla, no quedarán métodos de pago guardados. Tus movimientos anteriores se conservarán.') :
+          'La tarjeta se quitará de tu billetera. Tus movimientos anteriores se conservarán.';
+
+    dialog.querySelector('[data-delete-card-brand]').textContent = cardBrand.textContent.trim();
+    dialog.querySelector('[data-delete-card-number]').textContent = cardNumber.textContent.trim();
+    dialog.querySelector('[data-delete-card-holder]').textContent = (holder.lastChild.nodeValue || '').trim();
+    dialog.querySelector('[data-delete-card-expiry]').textContent = (expiry.lastChild.nodeValue || '').trim();
+    dialog.querySelector('.delete-card-preview').setAttribute('aria-label', 'Tarjeta ' + brand + ' que termina en ' + lastFour);
+    primaryBadge.hidden = !wasPrimary;
+    dialog.querySelector('#delete-card-impact').textContent = impact;
+
+    function close() {
+      document.removeEventListener('keydown', onDeleteCardKeydown);
+      paymentModalRoot.innerHTML = '';
+      previousFocus.focus();
+    }
+
+    function confirmDelete() {
       card.remove();
       if (wasPrimary) {
         var nextCard = walletGrid.querySelector('.credit-card'),
@@ -549,9 +611,54 @@
         if (nextBadge) nextBadge.textContent = 'PRINCIPAL';
       }
 
+      document.removeEventListener('keydown', onDeleteCardKeydown);
+      paymentModalRoot.innerHTML = '';
       var nextFocus = walletGrid.querySelector('.card-delete') || addCardTile;
       if (nextFocus) nextFocus.focus();
       showToast('Tarjeta eliminada', 'La tarjeta terminada en ' + lastFour + ' se quitó de tu billetera.');
+    }
+
+    function onDeleteCardKeydown(e) {
+      if (e.key === 'Escape') {
+        close();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+
+      var focusableButtons = dialog.querySelectorAll('button:not([disabled])'),
+          firstButton = focusableButtons[0],
+          lastButton = focusableButtons[focusableButtons.length - 1];
+      if (e.shiftKey && document.activeElement === firstButton) {
+        e.preventDefault();
+        lastButton.focus();
+      } else if (!e.shiftKey && document.activeElement === lastButton) {
+        e.preventDefault();
+        firstButton.focus();
+      }
+    }
+
+    backdrop.querySelectorAll('[data-delete-card-close]').forEach(function (button) {
+      button.addEventListener('click', close);
+    });
+    dialog.querySelector('.delete-card-confirm').addEventListener('click', confirmDelete);
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) close();
+    });
+    document.addEventListener('keydown', onDeleteCardKeydown);
+    dialog.querySelector('[data-delete-card-close]:not(.close-button)').focus();
+  }
+
+  if (walletGrid) {
+    walletGrid.addEventListener('click', function (e) {
+      var deleteButton = e.target.closest('[data-card-delete]');
+      if (!deleteButton || !walletGrid.contains(deleteButton)) return;
+
+      var card = deleteButton.closest('.credit-card');
+      if (!card) {
+        console.error('Card deletion cannot continue because the selected card was not found.');
+        return;
+      }
+      openDeleteCardConfirmation(card, deleteButton);
     });
   }
 
