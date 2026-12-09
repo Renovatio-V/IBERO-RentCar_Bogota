@@ -243,3 +243,38 @@ a{text-decoration:none;color:inherit}
   .trip-summary-footer button{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.trip-summary-dialog{animation:none}}
+
+/* Profile travel achievements */
+.journey-achievements{margin-bottom:1rem}
+.journey-achievement-heading{justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.85rem;display:flex}
+.journey-achievement-heading h2{color:var(--text);font-size:1.25rem}
+.journey-achievement-heading p{color:var(--muted);margin-top:.3rem;font-size:.68rem}
+.journey-achievement-emblem{background:linear-gradient(145deg,#ffdb32,#f1c820);border:1px solid #ffeb83;border-radius:1rem;width:3.25rem;height:3.25rem;color:var(--ink);place-items:center;flex:none;display:grid;box-shadow:0 8px 24px #ffdb3224}
+.profile-main .stat-grid{gap:.75rem}
+.profile-main .stat-grid article{background:linear-gradient(145deg,#292a25,#1d1e1c);border:1px solid #414139;border-radius:.9rem;min-width:0;min-height:150px;padding:1rem;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start}
+.profile-main .stat-grid article:after{content:"";background:radial-gradient(circle,#ffdb3217,transparent 70%);width:7rem;height:7rem;position:absolute;top:-3rem;right:-3rem;pointer-events:none}
+.profile-main .stat-grid article>svg{background:#ffdb3218;border:1px solid #ffdb3235;border-radius:.65rem;width:2.35rem;height:2.35rem;color:var(--yellow);padding:.45rem;margin:0 0 .45rem}
+.profile-main .stat-grid article strong{color:var(--text);font-size:1.55rem;line-height:1.1;margin:.35rem 0 .1rem}
+.profile-main .stat-grid article span{color:#c3c4bd;font-size:.62rem}
+.profile-main .stat-grid article small{color:#858780;border-top:1px solid #ffffff14;width:100%;margin-top:auto;padding-top:.55rem;font-size:.54rem;line-height:1.4}
+.profile-main .stat-grid article:nth-child(2){background:linear-gradient(145deg,#302c1c,#1f201d);border-color:#75652b}
+.profile-main .stat-grid article:nth-child(2)>svg{background:var(--yellow);border-color:#ffe875;color:var(--ink)}
+.profile-main .level-card{background:linear-gradient(115deg,#ffdb32,#ffe66a);border:1px solid #ffec91;box-shadow:0 12px 32px #ffdb3218}
+.level-progress-meta{color:#514719;justify-content:space-between;align-items:center;margin-top:.9rem;display:flex}
+.level-progress-meta span{letter-spacing:.1em;font-size:.54rem;font-weight:800}
+.level-progress-meta b{font-size:.68rem}
+.level-card .level-progress{width:min(400px,100%);height:.42rem;margin-top:.3rem}
+.level-card .level-progress span{width:82.9%}
+.level-card .level-progress-values{color:#514719;letter-spacing:.02em;margin-top:.35rem;font-size:.56rem}
+@media (width<=560px){
+  .journey-achievement-heading h2{font-size:1.1rem}
+  .journey-achievement-heading p{max-width:18rem;font-size:.62rem}
+  .journey-achievement-emblem{width:2.7rem;height:2.7rem;border-radius:.8rem}
+  .profile-main .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .profile-main .stat-grid article{min-height:144px;padding:.75rem}
+  .profile-main .stat-grid article:last-child{grid-column:1/-1}
+  .profile-main .stat-grid article>svg{width:2.1rem;height:2.1rem}
+  .profile-main .stat-grid article strong{font-size:1.3rem}
+  .profile-main .stat-grid article span{font-size:.58rem}
+  .level-progress-meta{margin-top:.7rem}
+}
