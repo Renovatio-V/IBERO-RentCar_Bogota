@@ -349,3 +349,23 @@ a{text-decoration:none;color:inherit}
   .hero-art>.hero-location{right:.75rem;bottom:.75rem;font-size:.65rem}
   .search-panel .field-label{font-size:.6rem}
 }
+
+/* Explore catalog */
+.catalog-main .car-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.catalog-main .car-image{height:auto;aspect-ratio:3/2}
+.catalog-main .filter-bar{gap:.7rem;padding:.75rem}
+.catalog-main .filter-bar label{background:#1b1c1a;border:1px solid var(--line);border-radius:.65rem;flex:1;min-width:0;padding:.55rem .7rem;font-size:.6rem}
+.catalog-main .filter-bar select{width:100%;min-width:0;margin-top:.25rem;font-size:.82rem}
+.catalog-main .filter-bar .link{margin-left:0;white-space:nowrap}
+@media (width<=1100px){
+  .catalog-main .car-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (width<=800px){
+  .catalog-main .filter-bar label{flex:none;min-width:8rem}
+}
+@media (width<=560px){
+  .catalog-main .car-image{height:auto;aspect-ratio:3/2}
+  .catalog-main .spec-row{gap:.4rem;flex-wrap:wrap}
+  .catalog-main .spec-row span{font-size:.58rem}
+  .catalog-main .filter-bar label{min-width:7rem;padding:.5rem}
+}
