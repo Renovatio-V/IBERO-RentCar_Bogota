@@ -40,7 +40,8 @@
     pin: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle>',
     car: '<path d="M5 17h14l1-5-2-5H6l-2 5 1 5Z"></path><path d="M7 7l1-3h8l1 3M7 17v3M17 17v3M4 12h16"></path>',
     shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path>',
-    arrow: '<path d="m5 12 14 0m-5-5 5 5-5 5"></path>'
+    arrow: '<path d="m5 12 14 0m-5-5 5 5-5 5"></path>',
+    trash: '<path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path>'
   };
 
   var notificationToggle = document.getElementById('notification-toggle'),
@@ -514,7 +515,45 @@
 
   var paymentModalRoot = document.getElementById('modal-root'),
       addPaymentButtons = document.querySelectorAll('#add-card, #add-card-2'),
-      addCardTile = document.getElementById('add-card-2');
+      addCardTile = document.getElementById('add-card-2'),
+      walletGrid = document.querySelector('.wallet-grid');
+
+  function createCardDeleteButton(brand, lastFour) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'card-delete';
+    button.setAttribute('aria-label', 'Eliminar tarjeta ' + brand + ' que termina en ' + lastFour);
+    button.setAttribute('data-card-delete', '');
+    button.setAttribute('data-card-brand', brand);
+    button.setAttribute('data-card-last-four', lastFour);
+    button.innerHTML = icon(I.trash, 18);
+    return button;
+  }
+
+  if (walletGrid) {
+    walletGrid.addEventListener('click', function (e) {
+      var deleteButton = e.target.closest('[data-card-delete]');
+      if (!deleteButton || !walletGrid.contains(deleteButton)) return;
+
+      var card = deleteButton.closest('.credit-card'),
+          brand = deleteButton.getAttribute('data-card-brand'),
+          lastFour = deleteButton.getAttribute('data-card-last-four'),
+          badge = card && card.querySelector('em'),
+          wasPrimary = badge && badge.textContent === 'PRINCIPAL';
+      if (!card || !window.confirm('¿Eliminar la tarjeta ' + brand + ' que termina en ' + lastFour + '? Los movimientos anteriores se conservarán.')) return;
+
+      card.remove();
+      if (wasPrimary) {
+        var nextCard = walletGrid.querySelector('.credit-card'),
+            nextBadge = nextCard && nextCard.querySelector('em');
+        if (nextBadge) nextBadge.textContent = 'PRINCIPAL';
+      }
+
+      var nextFocus = walletGrid.querySelector('.card-delete') || addCardTile;
+      if (nextFocus) nextFocus.focus();
+      showToast('Tarjeta eliminada', 'La tarjeta terminada en ' + lastFour + ' se quitó de tu billetera.');
+    });
+  }
 
   function openAddPayment() {
     if (!paymentModalRoot) return;
@@ -618,11 +657,12 @@
       expiry.appendChild(expiryValue);
       details.appendChild(holder);
       details.appendChild(expiry);
-      badge.textContent = 'NUEVA';
+      badge.textContent = walletGrid && walletGrid.querySelector('.credit-card') ? 'NUEVA' : 'PRINCIPAL';
       card.appendChild(brand);
       card.appendChild(cardNumber);
       card.appendChild(details);
       card.appendChild(badge);
+      card.appendChild(createCardDeleteButton(brandText, digits.slice(-4)));
       if (addCardTile) addCardTile.parentNode.insertBefore(card, addCardTile);
 
       close();
