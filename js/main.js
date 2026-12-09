@@ -333,6 +333,68 @@
     }, 1000);
   }
 
+  var historyTrips = document.querySelectorAll('.history-list article'),
+      tripSummaryModal = document.getElementById('trip-summary-modal');
+  if (historyTrips.length && tripSummaryModal) {
+    var closeTripSummary = tripSummaryModal.querySelector('#trip-summary-close'),
+        doneTripSummary = tripSummaryModal.querySelector('#trip-summary-done'),
+        activeTrip;
+
+    function closeTripSummaryDialog() {
+      tripSummaryModal.hidden = true;
+      if (activeTrip) {
+        activeTrip.setAttribute('aria-expanded', 'false');
+        activeTrip.focus();
+      }
+    }
+
+    function openTripSummary(trip) {
+      var start = new Date(trip.dataset.start),
+          end = new Date(trip.dataset.end),
+          durationHours = Math.floor((end.getTime() - start.getTime()) / 3600000);
+      if (isNaN(durationHours) || durationHours < 0) {
+        showToast('Resumen no disponible', 'No se pudo determinar la duración del viaje.');
+        return;
+      }
+
+      if (activeTrip && activeTrip !== trip) activeTrip.setAttribute('aria-expanded', 'false');
+      activeTrip = trip;
+      var carName = trip.querySelector('h3').textContent.trim(),
+          dateRange = trip.querySelector('div p').textContent.trim(),
+          image = trip.querySelector('img'),
+          summaryHours = durationHours % 24;
+      tripSummaryModal.querySelector('#trip-summary-image').src = image.getAttribute('src');
+      tripSummaryModal.querySelector('#trip-summary-image').alt = carName;
+      tripSummaryModal.querySelector('#trip-summary-title').textContent = carName;
+      tripSummaryModal.querySelector('#trip-summary-dates').textContent = dateRange;
+      tripSummaryModal.querySelector('#trip-summary-kilometers').textContent = trip.querySelector('span').textContent.trim();
+      tripSummaryModal.querySelector('#trip-summary-payment').textContent = trip.querySelector('strong').textContent.trim() + ' COP';
+      tripSummaryModal.querySelector('#trip-summary-days').textContent = Math.floor(durationHours / 24) + ' días';
+      tripSummaryModal.querySelector('#trip-summary-hours').textContent = summaryHours + ' horas';
+      trip.setAttribute('aria-expanded', 'true');
+      tripSummaryModal.hidden = false;
+      closeTripSummary.focus();
+    }
+
+    historyTrips.forEach(function (trip) {
+      trip.addEventListener('click', function () { openTripSummary(trip); });
+      trip.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openTripSummary(trip);
+        }
+      });
+    });
+    closeTripSummary.addEventListener('click', closeTripSummaryDialog);
+    doneTripSummary.addEventListener('click', closeTripSummaryDialog);
+    tripSummaryModal.addEventListener('click', function (e) {
+      if (e.target === tripSummaryModal) closeTripSummaryDialog();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !tripSummaryModal.hidden) closeTripSummaryDialog();
+    });
+  }
+
   /* Login → Inicio */
   var loginForm = document.getElementById('login-form');
   if (loginForm) {
