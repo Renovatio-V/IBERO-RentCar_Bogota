@@ -383,3 +383,16 @@ a{text-decoration:none;color:inherit}
 @media (width<=560px){
   .current-rental .rental-car{height:230px}
 }
+
+/* Wallet visual hierarchy */
+.wallet-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:816px}
+.wallet-grid .credit-card,.wallet-grid .add-card{min-height:220px}
+.secure-note{max-width:816px}
+.transaction-list article b{font-size:.82rem}
+.transaction-list p{font-size:.68rem}
+.transaction-list article>strong{font-size:.9rem}
+.transaction-icon--refund{color:#7dde96;background:#7dde9618;border:1px solid #7dde9635}
+@media (width<=560px){
+  .wallet-grid{grid-template-columns:1fr;max-width:none}
+  .wallet-grid .credit-card,.wallet-grid .add-card{min-height:200px}
+}
