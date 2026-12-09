@@ -375,6 +375,35 @@
     });
   }
 
+  var savedAddressesToggle = document.getElementById('saved-addresses-toggle'),
+      savedAddressesModal = document.getElementById('saved-addresses-modal');
+  if (savedAddressesToggle && savedAddressesModal) {
+    var closeSavedAddresses = savedAddressesModal.querySelector('#saved-addresses-close'),
+        doneSavedAddresses = savedAddressesModal.querySelector('#saved-addresses-done'),
+        previousAddressesFocus;
+
+    function closeSavedAddressesDialog() {
+      savedAddressesModal.hidden = true;
+      savedAddressesToggle.setAttribute('aria-expanded', 'false');
+      if (previousAddressesFocus) previousAddressesFocus.focus();
+    }
+
+    savedAddressesToggle.addEventListener('click', function () {
+      previousAddressesFocus = document.activeElement;
+      savedAddressesModal.hidden = false;
+      savedAddressesToggle.setAttribute('aria-expanded', 'true');
+      closeSavedAddresses.focus();
+    });
+    closeSavedAddresses.addEventListener('click', closeSavedAddressesDialog);
+    doneSavedAddresses.addEventListener('click', closeSavedAddressesDialog);
+    savedAddressesModal.addEventListener('click', function (e) {
+      if (e.target === savedAddressesModal) closeSavedAddressesDialog();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !savedAddressesModal.hidden) closeSavedAddressesDialog();
+    });
+  }
+
   var paymentModalRoot = document.getElementById('modal-root'),
       addPaymentButtons = document.querySelectorAll('#add-card, #add-card-2'),
       addCardTile = document.getElementById('add-card-2');

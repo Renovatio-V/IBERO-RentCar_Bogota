@@ -131,3 +131,34 @@ a{text-decoration:none;color:inherit}
 .notification-item:not(.is-unread) .notification-unread{visibility:hidden}
 .notification-close:focus-visible,.notification-tabs button:focus-visible,.notification-section-label button:focus-visible,.notification-item:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.notification-popover{animation:none}}
+
+/* Saved addresses dialog */
+.saved-addresses-backdrop[hidden]{display:none}
+.saved-addresses-dialog{background:var(--panel);border:1px solid #44453f;border-radius:1.15rem;width:min(680px,96vw);padding:1.75rem;position:relative;box-shadow:0 35px 100px #0000008c;animation:notification-in .16s ease-out}
+.saved-addresses-header{align-items:center;gap:1rem;margin:0 3rem 1.5rem 0;display:flex}
+.saved-addresses-icon{background:#ffdb3214;color:var(--yellow);border:1px solid #ffdb3240;border-radius:.75rem;width:3rem;height:3rem;place-items:center;display:grid;flex:none}
+.saved-addresses-header .overline{margin-bottom:.2rem;font-size:.55rem}
+.saved-addresses-header h2{margin-top:.2rem;font-size:1.45rem}
+.saved-addresses-header p{color:var(--muted);margin-top:.2rem;font-size:.72rem}
+.saved-addresses-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;display:grid}
+.saved-address-card{background:#191a18;border:1px solid #3a3b36;border-radius:.85rem;padding:1rem}
+.saved-address-card-top{align-items:center;gap:.55rem;display:flex}
+.saved-address-type-icon{background:#30312e;color:var(--yellow);border-radius:.55rem;width:2.5rem;height:2.5rem;place-items:center;display:grid}
+.saved-address-label{color:#c2c3bd;letter-spacing:.13em;font-size:.58rem;font-weight:800}
+.saved-address-default{color:var(--ink);background:var(--yellow);border-radius:1rem;margin-left:auto;padding:.22rem .45rem;font-size:.48rem;font-weight:800}
+.saved-address-card h3{margin-top:1rem;font-size:.95rem}
+.saved-address-card p{color:#c2c3bd;margin-top:.35rem;font-size:.72rem}
+.saved-address-card>small{color:var(--muted);margin-top:.2rem;font-size:.62rem}
+.saved-addresses-footer{border-top:1px solid var(--line);justify-content:space-between;align-items:center;gap:1rem;margin-top:1.2rem;padding-top:1rem;display:flex}
+.saved-addresses-footer p{color:var(--muted);font-size:.65rem}
+.saved-addresses-footer .outline-button{color:var(--text);background:#292a27;border:1px solid #4a4b46;border-radius:.6rem;padding:.65rem 1rem;font-size:.7rem;font-weight:700}
+.saved-addresses-dialog .close-button:focus-visible,.saved-addresses-footer button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+@media (width<=560px){
+  .saved-addresses-dialog{width:100%;padding:1.35rem 1rem}
+  .saved-addresses-header{gap:.7rem;margin-bottom:1.2rem}
+  .saved-addresses-header h2{font-size:1.25rem}
+  .saved-addresses-grid{grid-template-columns:1fr}
+  .saved-addresses-footer{align-items:stretch;flex-direction:column}
+  .saved-addresses-footer button{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.saved-addresses-dialog{animation:none}}
