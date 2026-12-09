@@ -336,8 +336,7 @@
   var historyTrips = document.querySelectorAll('.history-list article'),
       tripSummaryModal = document.getElementById('trip-summary-modal');
   if (historyTrips.length && tripSummaryModal) {
-    var closeTripSummary = tripSummaryModal.querySelector('#trip-summary-close'),
-        doneTripSummary = tripSummaryModal.querySelector('#trip-summary-done'),
+    var doneTripSummary = tripSummaryModal.querySelector('#trip-summary-done'),
         activeTrip;
 
     function closeTripSummaryDialog() {
@@ -392,7 +391,7 @@
       tripSummaryModal.querySelector('#trip-summary-hours').textContent = summaryHours + ' horas';
       trip.setAttribute('aria-expanded', 'true');
       tripSummaryModal.hidden = false;
-      closeTripSummary.focus();
+      doneTripSummary.focus();
     }
 
     historyTrips.forEach(function (trip) {
@@ -404,7 +403,6 @@
         }
       });
     });
-    closeTripSummary.addEventListener('click', closeTripSummaryDialog);
     doneTripSummary.addEventListener('click', closeTripSummaryDialog);
     tripSummaryModal.addEventListener('click', function (e) {
       if (e.target === tripSummaryModal) closeTripSummaryDialog();

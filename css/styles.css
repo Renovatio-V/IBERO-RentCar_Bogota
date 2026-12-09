@@ -198,8 +198,9 @@ a{text-decoration:none;color:inherit}
 .history-list article:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 .trip-summary-backdrop[hidden]{display:none}
 .trip-summary-dialog{background:var(--panel);border:1px solid #62572f;border-radius:1.15rem;width:min(620px,96vw);max-height:92vh;padding:1.75rem;position:relative;overflow-y:auto;box-shadow:0 35px 100px #0000008c;animation:trip-summary-pop .24s cubic-bezier(.2,.8,.2,1)}
-.trip-summary-header{background:radial-gradient(ellipse at 100% 0,#ffdb3224,transparent 58%),linear-gradient(135deg,#302e20,#242520 72%);border:1px solid #554b2a;border-radius:1rem;align-items:center;gap:1rem;margin:0 3rem 1rem 0;padding:1rem;display:flex}
+.trip-summary-header{background:radial-gradient(ellipse at 100% 0,#ffdb3224,transparent 58%),linear-gradient(135deg,#302e20,#242520 72%);border:1px solid #554b2a;border-radius:1rem;align-items:center;gap:1rem;width:100%;margin:0 0 1rem;padding:1rem;display:flex}
 .trip-summary-header>img{object-fit:cover;background:#30312e;border:2px solid #8a762d;border-radius:.85rem;width:6.5rem;height:5.5rem;flex:none;box-shadow:0 10px 24px #0006}
+.trip-summary-header>div{min-width:0;flex:1}
 .trip-summary-achievement{color:var(--yellow);background:#ffdb3218;border:1px solid #ffdb3245;border-radius:2rem;align-items:center;gap:.35rem;width:max-content;max-width:100%;margin-bottom:.35rem;padding:.25rem .55rem;font-size:.52rem;font-weight:800;letter-spacing:.08em;display:flex}
 .trip-summary-header h2{margin-top:.2rem;font-size:1.4rem}
 .trip-summary-header p{color:#c3c2b9;margin-top:.2rem;font-size:.68rem}
@@ -223,11 +224,11 @@ a{text-decoration:none;color:inherit}
 .trip-summary-footer{border-top:1px solid var(--line);justify-content:space-between;align-items:center;gap:1rem;margin-top:1.2rem;padding-top:1rem;display:flex}
 .trip-summary-footer p{color:var(--muted);font-size:.62rem}
 .trip-summary-footer .outline-button{color:var(--text);background:#292a27;border:1px solid #4a4b46;border-radius:.6rem;padding:.65rem 1rem;font-size:.7rem;font-weight:700}
-.trip-summary-dialog .close-button:focus-visible,.trip-summary-footer button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.trip-summary-footer button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 @keyframes trip-summary-pop{from{opacity:0;transform:translateY(10px)scale(.97)}to{opacity:1;transform:translateY(0)scale(1)}}
 @media (width<=560px){
   .trip-summary-dialog{width:100%;padding:1.35rem 1rem}
-  .trip-summary-header{gap:.7rem;margin:0 2.5rem 1rem 0;padding:.75rem}
+  .trip-summary-header{gap:.7rem;margin:0 0 1rem;padding:.75rem}
   .trip-summary-header>img{width:4.5rem;height:4rem}
   .trip-summary-header h2{font-size:1.2rem}
   .trip-summary-header .trip-summary-memory{font-size:.6rem}
