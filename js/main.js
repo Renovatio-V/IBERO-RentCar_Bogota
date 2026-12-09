@@ -404,6 +404,35 @@
     });
   }
 
+  var securityPrivacyToggle = document.getElementById('security-privacy-toggle'),
+      securityPrivacyModal = document.getElementById('security-privacy-modal');
+  if (securityPrivacyToggle && securityPrivacyModal) {
+    var closeSecurityPrivacy = securityPrivacyModal.querySelector('#security-privacy-close'),
+        doneSecurityPrivacy = securityPrivacyModal.querySelector('#security-privacy-done'),
+        previousSecurityFocus;
+
+    function closeSecurityPrivacyDialog() {
+      securityPrivacyModal.hidden = true;
+      securityPrivacyToggle.setAttribute('aria-expanded', 'false');
+      if (previousSecurityFocus) previousSecurityFocus.focus();
+    }
+
+    securityPrivacyToggle.addEventListener('click', function () {
+      previousSecurityFocus = document.activeElement;
+      securityPrivacyModal.hidden = false;
+      securityPrivacyToggle.setAttribute('aria-expanded', 'true');
+      closeSecurityPrivacy.focus();
+    });
+    closeSecurityPrivacy.addEventListener('click', closeSecurityPrivacyDialog);
+    doneSecurityPrivacy.addEventListener('click', closeSecurityPrivacyDialog);
+    securityPrivacyModal.addEventListener('click', function (e) {
+      if (e.target === securityPrivacyModal) closeSecurityPrivacyDialog();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !securityPrivacyModal.hidden) closeSecurityPrivacyDialog();
+    });
+  }
+
   var paymentModalRoot = document.getElementById('modal-root'),
       addPaymentButtons = document.querySelectorAll('#add-card, #add-card-2'),
       addCardTile = document.getElementById('add-card-2');

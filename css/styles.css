@@ -162,3 +162,32 @@ a{text-decoration:none;color:inherit}
   .saved-addresses-footer button{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.saved-addresses-dialog{animation:none}}
+
+/* Security and privacy dialog */
+.security-privacy-backdrop[hidden]{display:none}
+.security-privacy-dialog{background:var(--panel);border:1px solid #44453f;border-radius:1.15rem;width:min(720px,96vw);max-height:92vh;padding:1.75rem;position:relative;overflow-y:auto;box-shadow:0 35px 100px #0000008c;animation:notification-in .16s ease-out}
+.security-privacy-header{align-items:center;gap:1rem;margin:0 3rem 1.5rem 0;display:flex}
+.security-privacy-icon{background:#ffdb3214;color:var(--yellow);border:1px solid #ffdb3240;border-radius:.75rem;width:3rem;height:3rem;place-items:center;display:grid;flex:none}
+.security-privacy-header .overline{margin-bottom:.2rem;font-size:.55rem}
+.security-privacy-header h2{margin-top:.2rem;font-size:1.45rem}
+.security-privacy-header p{color:var(--muted);margin-top:.2rem;font-size:.72rem}
+.security-privacy-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;display:grid}
+.security-info-card{background:#191a18;border:1px solid #3a3b36;border-radius:.85rem;align-items:flex-start;gap:.75rem;padding:1rem;display:flex}
+.security-info-icon{background:#30312e;color:var(--yellow);border-radius:.55rem;width:2.5rem;height:2.5rem;place-items:center;display:grid;flex:none}
+.security-info-card h3{font-size:.82rem}
+.security-info-card p{color:var(--muted);margin-top:.35rem;font-size:.65rem;line-height:1.55}
+.security-info-card:last-child{grid-column:1/-1}
+.security-privacy-footer{border-top:1px solid var(--line);justify-content:space-between;align-items:center;gap:1rem;margin-top:1.2rem;padding-top:1rem;display:flex}
+.security-privacy-footer p{color:var(--muted);font-size:.65rem}
+.security-privacy-footer .outline-button{color:var(--text);background:#292a27;border:1px solid #4a4b46;border-radius:.6rem;padding:.65rem 1rem;font-size:.7rem;font-weight:700}
+.security-privacy-dialog .close-button:focus-visible,.security-privacy-footer button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+@media (width<=560px){
+  .security-privacy-dialog{width:100%;padding:1.35rem 1rem}
+  .security-privacy-header{gap:.7rem;margin-bottom:1.2rem}
+  .security-privacy-header h2{font-size:1.25rem}
+  .security-privacy-grid{grid-template-columns:1fr}
+  .security-info-card:last-child{grid-column:auto}
+  .security-privacy-footer{align-items:stretch;flex-direction:column}
+  .security-privacy-footer button{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.security-privacy-dialog{animation:none}}
