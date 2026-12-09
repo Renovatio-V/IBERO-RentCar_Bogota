@@ -396,3 +396,14 @@ a{text-decoration:none;color:inherit}
   .wallet-grid{grid-template-columns:1fr;max-width:none}
   .wallet-grid .credit-card,.wallet-grid .add-card{min-height:200px}
 }
+
+/* Profile milestone emphasis */
+.profile-main .level-card>div{flex:1}
+.profile-main .level-card .level-progress-meta,
+.profile-main .level-card .level-progress,
+.profile-main .level-card .level-progress-values{width:min(520px,100%)}
+
+.login-visual{background:none;isolation:isolate}
+.login-visual::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(rgba(18,18,17,.1),rgba(18,18,17,.88))}
+.login-visual>.login-background{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:center}
+.login-visual>.brand,.login-visual>.login-message,.login-visual>.photo-credit{position:relative;z-index:1}
