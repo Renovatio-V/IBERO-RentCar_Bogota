@@ -369,3 +369,17 @@ a{text-decoration:none;color:inherit}
   .catalog-main .spec-row span{font-size:.58rem}
   .catalog-main .filter-bar label{min-width:7rem;padding:.5rem}
 }
+
+/* Trips visual hierarchy */
+.current-rental .rental-car{height:clamp(340px,27vw,400px)}
+.current-rental .rental-stats span{font-size:.68rem}
+.current-rental .rental-stats b{font-size:.85rem}
+.current-rental .time-left span{font-size:.62rem}
+.current-rental .live-dot{font-size:.64rem}
+.history-list p,.history-list span{font-size:.68rem}
+@media (width<=800px){
+  .current-rental .rental-car{height:280px}
+}
+@media (width<=560px){
+  .current-rental .rental-car{height:230px}
+}
