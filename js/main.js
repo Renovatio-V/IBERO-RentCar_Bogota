@@ -362,11 +362,28 @@
       var carName = trip.querySelector('h3').textContent.trim(),
           dateRange = trip.querySelector('div p').textContent.trim(),
           image = trip.querySelector('img'),
-          summaryHours = durationHours % 24;
+          summaryHours = durationHours % 24,
+          dateFormat = new Intl.DateTimeFormat('es-CO', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'America/Bogota'
+          }),
+          timeFormat = new Intl.DateTimeFormat('es-CO', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'America/Bogota'
+          });
       tripSummaryModal.querySelector('#trip-summary-image').src = image.getAttribute('src');
       tripSummaryModal.querySelector('#trip-summary-image').alt = carName;
       tripSummaryModal.querySelector('#trip-summary-title').textContent = carName;
       tripSummaryModal.querySelector('#trip-summary-dates').textContent = dateRange;
+      tripSummaryModal.querySelector('#trip-summary-start-date').textContent = dateFormat.format(start);
+      tripSummaryModal.querySelector('#trip-summary-start-time').textContent = timeFormat.format(start);
+      tripSummaryModal.querySelector('#trip-summary-end-date').textContent = dateFormat.format(end);
+      tripSummaryModal.querySelector('#trip-summary-end-time').textContent = timeFormat.format(end);
+      tripSummaryModal.querySelector('#trip-summary-city').textContent = trip.dataset.city;
       tripSummaryModal.querySelector('#trip-summary-kilometers').textContent = trip.querySelector('span').textContent.trim();
       tripSummaryModal.querySelector('#trip-summary-payment').textContent = trip.querySelector('strong').textContent.trim() + ' COP';
       tripSummaryModal.querySelector('#trip-summary-days').textContent = Math.floor(durationHours / 24) + ' días';

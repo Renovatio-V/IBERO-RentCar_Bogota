@@ -91,7 +91,7 @@
       </section>
 
       <div class="history-list">
-        <article role="button" tabindex="0" aria-haspopup="dialog" aria-controls="trip-summary-modal" aria-expanded="false" aria-label="Ver resumen del viaje: Mazda CX-30" data-start="2025-05-12T09:00" data-end="2025-05-15T18:00">
+        <article role="button" tabindex="0" aria-haspopup="dialog" aria-controls="trip-summary-modal" aria-expanded="false" aria-label="Ver resumen del viaje: Mazda CX-30" data-start="2025-05-12T09:00:00-05:00" data-end="2025-05-15T18:00:00-05:00" data-city="Bogotá, Colombia">
           <img alt="Mazda CX-30" src="assets/img/mazda-cx30.jpg">
           <div><h3>Mazda CX-30</h3><p>12–15 mayo 2025</p></div>
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"></path><path d="m12 14 4-4M7 17h10"></path></svg>382 km</span>
@@ -99,7 +99,7 @@
           <span class="completed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg> Completado</span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
         </article>
-        <article role="button" tabindex="0" aria-haspopup="dialog" aria-controls="trip-summary-modal" aria-expanded="false" aria-label="Ver resumen del viaje: Chevrolet Onix" data-start="2025-04-24T09:00" data-end="2025-04-26T17:00">
+        <article role="button" tabindex="0" aria-haspopup="dialog" aria-controls="trip-summary-modal" aria-expanded="false" aria-label="Ver resumen del viaje: Chevrolet Onix" data-start="2025-04-24T09:00:00-05:00" data-end="2025-04-26T17:00:00-05:00" data-city="Bogotá, Colombia">
           <img alt="Chevrolet Onix" src="assets/img/chevrolet-onix.jpg">
           <div><h3>Chevrolet Onix</h3><p>24–26 abril 2025</p></div>
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"></path><path d="m12 14 4-4M7 17h10"></path></svg>216 km</span>
@@ -121,7 +121,7 @@
 </div>
 
 <div class="modal-backdrop trip-summary-backdrop" id="trip-summary-modal" hidden>
-  <section class="trip-summary-dialog" role="dialog" aria-modal="true" aria-labelledby="trip-summary-title" aria-describedby="trip-summary-dates">
+  <section class="trip-summary-dialog" role="dialog" aria-modal="true" aria-labelledby="trip-summary-title" aria-describedby="trip-summary-dates trip-summary-start-date trip-summary-end-date trip-summary-city">
     <button class="close-button" type="button" id="trip-summary-close" aria-label="Cerrar resumen">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
     </button>
@@ -133,6 +133,27 @@
         <p id="trip-summary-dates"></p>
       </div>
     </header>
+    <div class="trip-summary-schedule">
+      <article class="trip-summary-date-card">
+        <span class="trip-summary-date-label">FECHA DE ALQUILER</span>
+        <strong id="trip-summary-start-date"></strong>
+        <small id="trip-summary-start-time"></small>
+      </article>
+      <article class="trip-summary-date-card">
+        <span class="trip-summary-date-label">FIN DEL SERVICIO</span>
+        <strong id="trip-summary-end-date"></strong>
+        <small id="trip-summary-end-time"></small>
+      </article>
+    </div>
+    <div class="trip-summary-city">
+      <span class="trip-summary-city-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+      </span>
+      <div>
+        <small>CIUDAD</small>
+        <strong id="trip-summary-city"></strong>
+      </div>
+    </div>
     <div class="trip-summary-grid">
       <article class="trip-summary-stat">
         <span class="trip-summary-label">KILÓMETROS RECORRIDOS</span>
@@ -152,7 +173,7 @@
       </article>
     </div>
     <footer class="trip-summary-footer">
-      <p>Duración calculada entre la recogida y la devolución.</p>
+      <p>Duración calculada con el horario de Bogotá.</p>
       <button class="outline-button" type="button" id="trip-summary-done">Cerrar resumen</button>
     </footer>
   </section>
