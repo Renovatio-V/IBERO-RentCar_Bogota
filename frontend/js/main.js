@@ -3,25 +3,25 @@
   'use strict';
 
   var CARS = {
-    duster: { name: 'Renault Duster', meta: 'SUV · Gris', rating: '4.9', trips: '64 viajes', price: 185000, img: 'assets/img/renault-duster.jpg', images: [
-      { src: 'assets/img/renault-duster.jpg', alt: 'Renault Duster 2024, vista frontal' },
-      { src: 'assets/img/duster-rear-angle.jpg', alt: 'Renault Duster 2024, vista trasera' },
-      { src: 'assets/img/duster-front-angle.jpg', alt: 'Renault Duster 2024, vista frontal lateral' }
+    duster: { name: 'Renault Duster', meta: 'SUV · Gris', rating: '4.9', trips: '64 viajes', price: 185000, img: 'img/renault-duster.jpg', images: [
+      { src: 'img/renault-duster.jpg', alt: 'Renault Duster 2024, vista frontal' },
+      { src: 'img/duster-rear-angle.jpg', alt: 'Renault Duster 2024, vista trasera' },
+      { src: 'img/duster-front-angle.jpg', alt: 'Renault Duster 2024, vista frontal lateral' }
     ], seats: '5 puestos', transmission: 'Automático', mileage: 'Ilimitados', year: '2024', fuel: 'Gasolina' },
-    cx30:   { name: 'Mazda CX-30',    meta: 'SUV · Plata', rating: '4.8', trips: '47 viajes', price: 230000, img: 'assets/img/mazda-cx30.jpg', images: [
-      { src: 'assets/img/mazda-cx30.jpg', alt: 'Mazda CX-30, vista frontal' },
-      { src: 'assets/img/mazda-cx30-rear.jpg', alt: 'Mazda CX-30, vista trasera' },
-      { src: 'assets/img/mazda-cx30-front-angle.jpg', alt: 'Mazda CX-30, vista frontal lateral' }
+    cx30:   { name: 'Mazda CX-30',    meta: 'SUV · Plata', rating: '4.8', trips: '47 viajes', price: 230000, img: 'img/mazda-cx30.jpg', images: [
+      { src: 'img/mazda-cx30.jpg', alt: 'Mazda CX-30, vista frontal' },
+      { src: 'img/mazda-cx30-rear.jpg', alt: 'Mazda CX-30, vista trasera' },
+      { src: 'img/mazda-cx30-front-angle.jpg', alt: 'Mazda CX-30, vista frontal lateral' }
     ], seats: '5 puestos', transmission: 'Automático', mileage: '250 km/día', year: '2024', fuel: 'Gasolina' },
-    onix:   { name: 'Chevrolet Onix', meta: 'Compacto · Negro', rating: '4.7', trips: '81 viajes', price: 145000, img: 'assets/img/chevrolet-onix.jpg', images: [
-      { src: 'assets/img/chevrolet-onix.jpg', alt: 'Chevrolet Onix 2023, vista frontal' },
-      { src: 'assets/img/chevrolet-onix-angle.jpg', alt: 'Chevrolet Onix, vista frontal lateral' },
-      { src: 'assets/img/chevrolet-onix-2022.jpg', alt: 'Chevrolet Onix, vista lateral' }
+    onix:   { name: 'Chevrolet Onix', meta: 'Compacto · Negro', rating: '4.7', trips: '81 viajes', price: 145000, img: 'img/chevrolet-onix.jpg', images: [
+      { src: 'img/chevrolet-onix.jpg', alt: 'Chevrolet Onix 2023, vista frontal' },
+      { src: 'img/chevrolet-onix-angle.jpg', alt: 'Chevrolet Onix, vista frontal lateral' },
+      { src: 'img/chevrolet-onix-2022.jpg', alt: 'Chevrolet Onix, vista lateral' }
     ], seats: '5 puestos', transmission: 'Mecánico', mileage: '200 km/día', year: '2023', fuel: 'Gasolina' },
-    mini:   { name: 'MINI Cooper',    meta: 'Premium · Blanco', rating: '4.9', trips: '32 viajes', price: 275000, img: 'assets/img/mini-cooper.jpg', images: [
-      { src: 'assets/img/mini-cooper.jpg', alt: 'MINI Cooper 2024, vista frontal' },
-      { src: 'assets/img/mini-cooper-rear.jpg', alt: 'MINI Cooper 2024, vista trasera' },
-      { src: 'assets/img/mini-cooper-angle.jpg', alt: 'MINI Cooper 2024, vista lateral' }
+    mini:   { name: 'MINI Cooper',    meta: 'Premium · Blanco', rating: '4.9', trips: '32 viajes', price: 275000, img: 'img/mini-cooper.jpg', images: [
+      { src: 'img/mini-cooper.jpg', alt: 'MINI Cooper 2024, vista frontal' },
+      { src: 'img/mini-cooper-rear.jpg', alt: 'MINI Cooper 2024, vista trasera' },
+      { src: 'img/mini-cooper-angle.jpg', alt: 'MINI Cooper, vista lateral' }
     ], seats: '4 puestos', transmission: 'Automático', mileage: '200 km/día', year: '2024', fuel: 'Gasolina' }
   };
   var SERVICE_RATE = 0.08, DELIVERY_FEE = 25000;
