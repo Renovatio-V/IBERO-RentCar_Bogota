@@ -10,6 +10,7 @@ Backend local en **Python, Flask y SQLite** para el prototipo RENTCAR.
 - Datos de ejemplo idempotentes: cuatro vehículos, dos usuarios, reservas y pagos históricos.
 - Contraseñas cifradas con hash y sesiones Flask.
 - Catálogo leído desde SQLite.
+- Las imágenes demostrativas están en `frontend/img`; SQLite guarda sus rutas relativas al frontend (`img/<archivo>`). El backend no sirve los archivos de imagen.
 - Creación y consulta de reservas del usuario autenticado.
 - Validación de fechas y traslapes dentro de una transacción `BEGIN IMMEDIATE`.
 - Cálculo del total en el servidor: tarifa diaria × días + 8 % de servicio + entrega.

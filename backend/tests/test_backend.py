@@ -145,6 +145,15 @@ class ApiTest(BackendBase):
         self.assertEqual(vehiculos[0]["slug"], "duster")
         self.assertEqual(vehiculos[0]["tarifa_dia"], 185000)
 
+    def test_catalogo_usa_rutas_de_imagen_relativas_al_frontend(self):
+        respuesta = self.client.get("/api/vehiculos")
+        self.assertEqual(respuesta.status_code, 200)
+        vehiculos = respuesta.get_json()["vehiculos"]
+        for vehiculo in vehiculos:
+            with self.subTest(vehiculo=vehiculo["slug"]):
+                self.assertTrue(vehiculo["imagen_url"].startswith("img/"))
+                self.assertNotIn("assets/", vehiculo["imagen_url"])
+
     def test_reserva_exige_sesion(self):
         respuesta = self.client.post("/api/reservas", json=self.datos_reserva())
         self.assertEqual(respuesta.status_code, 401)
