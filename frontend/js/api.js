@@ -1,0 +1,49 @@
+(function () {
+  'use strict';
+
+  var API_BASE_URL = 'http://127.0.0.1:5000/api';
+
+  async function apiRequest(method, path, jsonBody) {
+    method = String(method || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'POST') {
+      throw new Error('El método de la solicitud debe ser GET o POST.');
+    }
+    if (method === 'GET' && jsonBody !== undefined) {
+      throw new Error('Las solicitudes GET no pueden incluir un cuerpo JSON.');
+    }
+
+    var options = {
+      method: method,
+      credentials: 'include',
+      headers: {}
+    };
+    if (jsonBody !== undefined) {
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(jsonBody);
+    }
+
+    var response;
+    try {
+      response = await fetch(API_BASE_URL + '/' + String(path || '').replace(/^\/+/, ''), options);
+    } catch (error) {
+      throw new Error('No se pudo conectar con el servidor de RENTCAR. Verifica que el backend esté ejecutándose en http://127.0.0.1:5000.');
+    }
+
+    var data = null;
+    try {
+      data = await response.json();
+    } catch (error) {
+      data = null;
+    }
+
+    if (data && Object.prototype.hasOwnProperty.call(data, 'error')) {
+      throw new Error(String(data.error) + ' (HTTP ' + response.status + ')');
+    }
+    if (!response.ok) {
+      throw new Error('La solicitud a la API falló (HTTP ' + response.status + ').');
+    }
+    return data;
+  }
+
+  window.apiRequest = apiRequest;
+}());
