@@ -307,6 +307,98 @@
   }
   bindCarCardInteractions(document);
 
+  function createCarCard(vehicle, template) {
+    var demo = CARS[vehicle.slug];
+    var card = template.cloneNode(true);
+    var name = vehicle.nombre || (vehicle.marca + ' ' + vehicle.modelo);
+    var specs = card.querySelectorAll('.spec-row span');
+    var rating = card.querySelector('.rating');
+    var ratingText = rating.childNodes[1];
+
+    card.dataset.car = vehicle.slug;
+    card.dataset.id = vehicle.id;
+    card.dataset.price = vehicle.tarifa_dia;
+    card.dataset.type = vehicle.categoria;
+    card.dataset.brand = vehicle.marca;
+    card.dataset.color = vehicle.color;
+
+    var image = card.querySelector('.car-image img');
+    image.src = vehicle.imagen_url;
+    image.alt = name;
+    card.querySelector('.car-title .overline').textContent = vehicle.categoria;
+    card.querySelector('.car-title h3').textContent = name;
+    rating.replaceChild(document.createTextNode(
+      demo ? demo.rating : Number(vehicle.calificacion).toFixed(1)
+    ), ratingText);
+    rating.querySelector('small').textContent = '(' + vehicle.numero_viajes + ')';
+    specs[0].lastChild.nodeValue = vehicle.puestos;
+    specs[1].lastChild.nodeValue = vehicle.transmision;
+    specs[2].lastChild.nodeValue = vehicle.kilometraje;
+    card.querySelector('.car-footer strong').textContent = fmt(vehicle.tarifa_dia);
+
+    catalogVehicles[vehicle.slug] = vehicle;
+    return card;
+  }
+
+  function setCatalogState(grid, state, message, role) {
+    grid.hidden = true;
+    state.hidden = false;
+    state.setAttribute('role', role);
+    state.textContent = message;
+  }
+
+  function loadVehicleCards(grid, state, template, options) {
+    options = options || {};
+    grid.innerHTML = '';
+    grid.hidden = true;
+    grid.setAttribute('aria-busy', 'true');
+    state.hidden = false;
+    state.setAttribute('role', 'status');
+    state.textContent = 'Cargando vehículos...';
+
+    (async function () {
+      try {
+        var response = await window.apiRequest('GET', 'vehiculos');
+        if (!response || !Array.isArray(response.vehiculos)) {
+          throw new Error('La respuesta del catálogo no tiene un formato válido.');
+        }
+        var vehicles = typeof options.limit === 'number' ?
+          response.vehiculos.slice(0, options.limit) : response.vehiculos;
+        if (vehicles.length === 0) {
+          grid.setAttribute('aria-busy', 'false');
+          setCatalogState(grid, state, 'No hay vehículos disponibles en este momento.', 'status');
+          return;
+        }
+        vehicles.forEach(function (vehicle) {
+          grid.appendChild(createCarCard(vehicle, template));
+        });
+        bindCarCardInteractions(grid);
+        grid.setAttribute('aria-busy', 'false');
+        if (options.onLoaded) {
+          options.onLoaded(vehicles);
+        } else {
+          grid.hidden = false;
+          state.hidden = true;
+        }
+      } catch (error) {
+        grid.setAttribute('aria-busy', 'false');
+        setCatalogState(grid, state, 'No se pudieron cargar los vehículos. ' + error.message, 'alert');
+        console.error('No se pudo cargar el catálogo de vehículos:', error);
+      }
+    }());
+  }
+
+  var recommendedGrid = document.querySelector('.home-cars');
+  if (recommendedGrid) {
+    var recommendedTemplate = recommendedGrid.querySelector('.car-card').cloneNode(true);
+    loadVehicleCards(
+      recommendedGrid,
+      document.getElementById('recommended-state'),
+      recommendedTemplate,
+      { limit: 3 }
+    );
+  }
+
   /* Filtros de Explorar */
   var grid = document.getElementById('car-grid');
   if (grid) {
@@ -317,19 +409,6 @@
         catalogState = document.getElementById('catalog-state'),
         cardTemplate = grid.querySelector('.car-card').cloneNode(true),
         catalogLoaded = false;
-
-    grid.innerHTML = '';
-    grid.hidden = true;
-    grid.setAttribute('aria-busy', 'true');
-    catalogState.hidden = false;
-    catalogState.textContent = 'Cargando vehículos...';
-
-    function showCatalogState(message, role) {
-      grid.hidden = true;
-      catalogState.hidden = false;
-      catalogState.setAttribute('role', role);
-      catalogState.textContent = message;
-    }
 
     function apply() {
       var n = 0;
@@ -343,7 +422,7 @@
       if (count) count.textContent = n;
       if (catalogLoaded) {
         if (n === 0) {
-          showCatalogState('No hay vehículos que coincidan con los filtros seleccionados.', 'status');
+          setCatalogState(grid, catalogState, 'No hay vehículos que coincidan con los filtros seleccionados.', 'status');
         } else {
           grid.hidden = false;
           catalogState.hidden = true;
@@ -356,66 +435,12 @@
       ft.value = 'Todos'; fb.value = 'Todas'; fc.value = 'Todos'; apply();
     };
 
-    function createCarCard(vehicle) {
-      var demo = CARS[vehicle.slug];
-      var card = cardTemplate.cloneNode(true);
-      var name = vehicle.nombre || (vehicle.marca + ' ' + vehicle.modelo);
-      var specs = card.querySelectorAll('.spec-row span');
-      var rating = card.querySelector('.rating');
-      var ratingText = rating.childNodes[1];
-
-      card.dataset.car = vehicle.slug;
-      card.dataset.id = vehicle.id;
-      card.dataset.price = vehicle.tarifa_dia;
-      card.dataset.type = vehicle.categoria;
-      card.dataset.brand = vehicle.marca;
-      card.dataset.color = vehicle.color;
-
-      var image = card.querySelector('.car-image img');
-      image.src = vehicle.imagen_url;
-      image.alt = name;
-      card.querySelector('.car-title .overline').textContent = vehicle.categoria;
-      card.querySelector('.car-title h3').textContent = name;
-      rating.replaceChild(document.createTextNode(
-        demo ? demo.rating : Number(vehicle.calificacion).toFixed(1)
-      ), ratingText);
-      rating.querySelector('small').textContent = '(' + vehicle.numero_viajes + ')';
-      specs[0].lastChild.nodeValue = vehicle.puestos;
-      specs[1].lastChild.nodeValue = vehicle.transmision;
-      specs[2].lastChild.nodeValue = vehicle.kilometraje;
-      card.querySelector('.car-footer strong').textContent = fmt(vehicle.tarifa_dia);
-
-      catalogVehicles[vehicle.slug] = vehicle;
-      return card;
-    }
-
-    (async function loadCatalog() {
-      try {
-        var response = await window.apiRequest('GET', 'vehiculos');
-        if (!response || !Array.isArray(response.vehiculos)) {
-          throw new Error('La respuesta del catálogo no tiene un formato válido.');
-        }
-        if (response.vehiculos.length === 0) {
-          catalogLoaded = true;
-          if (count) count.textContent = '0';
-          grid.setAttribute('aria-busy', 'false');
-          showCatalogState('No hay vehículos disponibles en este momento.', 'status');
-          return;
-        }
-        response.vehiculos.forEach(function (vehicle) {
-          var card = createCarCard(vehicle);
-          grid.appendChild(card);
-        });
-        bindCarCardInteractions(grid);
+    loadVehicleCards(grid, catalogState, cardTemplate, {
+      onLoaded: function () {
         catalogLoaded = true;
-        grid.setAttribute('aria-busy', 'false');
         apply();
-      } catch (error) {
-        grid.setAttribute('aria-busy', 'false');
-        showCatalogState('No se pudieron cargar los vehículos. ' + error.message, 'alert');
-        console.error('No se pudo cargar el catálogo de vehículos:', error);
       }
-    }());
+    });
   }
 
   /* Contador regresivo (Mis viajes) */
