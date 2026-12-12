@@ -1,32 +1,57 @@
 # RENTCAR Bogotá
 
-RENTCAR Bogotá es un prototipo de una plataforma para explorar y alquilar vehículos en Bogotá. El proyecto incluye una interfaz web y un backend local que demuestra la gestión del catálogo, usuarios y reservas.
+RENTCAR Bogotá es un prototipo para explorar vehículos y gestionar reservas de alquiler en Bogotá. Incluye una interfaz web estática y una API local en Flask con SQLite.
 
 ## Componentes
 
-- **`frontend/`**: sitio adaptable hecho con HTML, CSS y JavaScript. Permite explorar vehículos, filtrar el catálogo, ver galerías de fotos y recorrer pantallas de reservas, viajes, perfil y billetera. Sus datos y acciones son demostrativos y no procesa pagos.
-- **`backend/`**: API REST en Python, Flask y SQLite. Incluye autenticación con sesiones, catálogo, creación y consulta de reservas, validación de disponibilidad y cálculo de tarifas en el servidor. Consulta su README para endpoints, cuentas de demostración y detalles de ejecución.
+- **Frontend (`frontend/`)**: catálogo con filtros y galerías, autenticación, reservas y consulta de viajes. Las imágenes de demostración se guardan únicamente en `frontend/img/`; SQLite almacena sus rutas relativas (`img/<archivo>`).
+- **Backend (`backend/`)**: API REST con sesiones, catálogo y creación/consulta de reservas. Calcula las tarifas y valida la disponibilidad.
 
-El backend y el frontend se ejecutan por separado; el prototipo visual no requiere instalar dependencias. Consulta el README de cada carpeta para información específica.
+## Ejecución local en Windows
 
-## Inicio rápido
+Ejecuta cada componente en una terminal separada.
 
-Para ver la interfaz, abre `frontend/index.html` en un navegador.
+### Backend
 
-Para ejecutar la API en Windows, desde `backend/`:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python run.py
-```
-
-La API estará disponible en `http://127.0.0.1:5000`. Para ejecutar sus pruebas:
+Desde la raíz del repositorio:
 
 ```powershell
-.venv\Scripts\python -m unittest discover -s tests -v
+cd backend
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py
 ```
 
-## Demo en línea
+La API estará en `http://127.0.0.1:5000` y creará `backend/datos/rentcar.db` al iniciar.
 
-[Visitar RENTCAR Bogotá](https://renovatio-v.github.io/IBERO-RentCar_Bogota/)
+### Frontend
+
+Desde otra terminal, en la raíz del repositorio:
+
+```powershell
+cd frontend
+py -m http.server 5199 --bind 127.0.0.1
+```
+
+Abre `http://127.0.0.1:5199/index.html`. El frontend local usa la API en `http://127.0.0.1:5000/api`.
+
+### Pruebas del backend
+
+Desde la carpeta `backend/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+## Cuentas de demostración
+
+- Cliente: `camila@email.com` / `rentcar2025`
+- Administrador: `admin@rentcar.co` / `admin2026`
+
+La billetera y el perfil son demostrativos; los cambios del perfil no se guardan y no se procesan pagos reales.
+
+## GitHub Pages
+
+[Ver el frontend en GitHub Pages](https://renovatio-v.github.io/IBERO-RentCar_Bogota/). GitHub Pages puede alojar el frontend estático, pero no puede ejecutar el backend Flask ni SQLite. Por eso, las funciones que dependen de la API local requieren iniciar el backend por separado; la publicación estática no proporciona un backend Flask.
+
+Consulta los README de [`frontend/`](frontend/README.md) y [`backend/`](backend/README.md) para más detalles.
