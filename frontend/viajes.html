@@ -102,64 +102,72 @@
         </div>
       </header>
 
-      <section class="current-rental">
-        <div class="rental-top">
-          <div>
-            <span class="live-dot"><i></i> EN CURSO</span>
-            <h2>Renault Duster</h2>
-            <p>Reserva #RC-2984</p>
-          </div>
-          <div class="time-left">
-            <span>TIEMPO RESTANTE</span>
-            <strong id="countdown">02 : 18 : 42</strong>
-          </div>
-        </div>
-        <div class="rental-car">
-          <img alt="Renault Duster alquilada" src="img/renault-duster.jpg">
-          <div class="progress-ring"><b>68%</b><span>del viaje</span></div>
-        </div>
-        <div class="rental-stats">
-          <div>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"></path><path d="m12 14 4-4M7 17h10"></path></svg>
-            <span>Kilómetros recorridos<b>184 km</b></span>
-          </div>
-          <div>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h10v17M3 21h14M7 8h6"></path><path d="m15 7 4 4v7a2 2 0 0 0 2 2V9l-2-2"></path></svg>
-            <span>Nivel de combustible<b>76%</b></span>
-          </div>
-          <div>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
-            <span>Devolución<b>Hoy, 6:00 p. m.</b></span>
-          </div>
-          <button class="primary" type="button" id="extend-rental">Extender alquiler</button>
-        </div>
-      </section>
+      <p class="muted" id="trips-state" role="status">Cargando tus reservas...</p>
+      <div id="trips-content" hidden>
+        <div id="current-rentals"></div>
+        <p class="muted" id="current-empty" hidden>No tienes alquileres en curso.</p>
 
-      <section class="section-head">
-        <div>
-          <span class="overline">ACTIVIDAD</span>
-          <h2>Viajes anteriores</h2>
-        </div>
-      </section>
+        <section class="section-head">
+          <div>
+            <span class="overline">TUS PRÓXIMOS PLANES</span>
+            <h2>Próximos viajes</h2>
+          </div>
+        </section>
+        <div class="history-list" id="upcoming-trips"></div>
+        <p class="muted" id="upcoming-empty" hidden>No tienes viajes pendientes o confirmados.</p>
 
-      <div class="history-list">
-        <article role="button" tabindex="0" aria-haspopup="dialog" aria-controls="trip-summary-modal" aria-expanded="false" aria-label="Ver resumen del viaje: Mazda CX-30" data-start="2025-05-12T09:00:00-05:00" data-end="2025-05-15T18:00:00-05:00" data-city="Bogotá, Colombia">
-          <img alt="Mazda CX-30" src="img/mazda-cx30.jpg">
-          <div><h3>Mazda CX-30</h3><p>12–15 mayo 2025</p></div>
-          <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"></path><path d="m12 14 4-4M7 17h10"></path></svg>382 km</span>
-          <strong>$742.000</strong>
-          <span class="completed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg> Completado</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
-        </article>
-        <article role="button" tabindex="0" aria-haspopup="dialog" aria-controls="trip-summary-modal" aria-expanded="false" aria-label="Ver resumen del viaje: Chevrolet Onix" data-start="2025-04-24T09:00:00-05:00" data-end="2025-04-26T17:00:00-05:00" data-city="Bogotá, Colombia">
-          <img alt="Chevrolet Onix" src="img/chevrolet-onix.jpg">
-          <div><h3>Chevrolet Onix</h3><p>24–26 abril 2025</p></div>
-          <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"></path><path d="m12 14 4-4M7 17h10"></path></svg>216 km</span>
-          <strong>$336.000</strong>
-          <span class="completed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg> Completado</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
-        </article>
+        <section class="section-head">
+          <div>
+            <span class="overline">ACTIVIDAD</span>
+            <h2>Viajes anteriores</h2>
+          </div>
+        </section>
+        <div class="history-list" id="completed-trips"></div>
+        <p class="muted" id="completed-empty" hidden>Aún no tienes viajes completados.</p>
       </div>
+
+      <template id="current-rental-template">
+        <article class="current-rental">
+          <div class="rental-top">
+            <div>
+              <span class="live-dot"><i></i><span data-reservation-status></span></span>
+              <h2 data-vehicle-name></h2>
+              <p>Reserva <strong data-reservation-code></strong></p>
+            </div>
+          </div>
+          <div class="rental-car">
+            <img data-vehicle-image alt="">
+          </div>
+          <div class="rental-stats">
+            <div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
+              <span>Fechas<b data-reservation-dates></b></span>
+            </div>
+            <div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+              <span>Entrega<b data-reservation-delivery></b></span>
+            </div>
+            <div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>
+              <span>Total<b data-reservation-total></b></span>
+            </div>
+          </div>
+        </article>
+      </template>
+
+      <template id="trip-row-template">
+        <article class="reservation-trip">
+          <img data-vehicle-image alt="">
+          <div>
+            <h3 data-vehicle-name></h3>
+            <p data-reservation-dates></p>
+            <p data-reservation-meta></p>
+          </div>
+          <span data-reservation-status></span>
+          <strong data-reservation-total></strong>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </article>
+      </template>
     </div>
   </main>
 
@@ -173,7 +181,7 @@
 </div>
 
 <div class="modal-backdrop trip-summary-backdrop" id="trip-summary-modal" hidden>
-  <section class="trip-summary-dialog" role="dialog" aria-modal="true" aria-labelledby="trip-summary-title" aria-describedby="trip-summary-dates trip-summary-memory trip-summary-start-date trip-summary-end-date trip-summary-city">
+  <section class="trip-summary-dialog" role="dialog" aria-modal="true" aria-labelledby="trip-summary-title" aria-describedby="trip-summary-dates trip-summary-memory trip-summary-start-date trip-summary-end-date">
     <header class="trip-summary-header">
       <img id="trip-summary-image" src="" alt="">
       <div>
@@ -190,12 +198,10 @@
       <article class="trip-summary-date-card">
         <span class="trip-summary-date-label">FECHA DE ALQUILER</span>
         <strong id="trip-summary-start-date"></strong>
-        <small id="trip-summary-start-time"></small>
       </article>
       <article class="trip-summary-date-card">
         <span class="trip-summary-date-label">FIN DEL SERVICIO</span>
         <strong id="trip-summary-end-date"></strong>
-        <small id="trip-summary-end-time"></small>
       </article>
     </div>
     <div class="trip-summary-city">
@@ -203,30 +209,30 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
       </span>
       <div>
-        <small>CIUDAD</small>
-        <strong id="trip-summary-city"></strong>
+        <small>ESTADO DE LA RESERVA</small>
+        <strong id="trip-summary-status"></strong>
       </div>
     </div>
     <div class="trip-summary-grid">
       <article class="trip-summary-stat trip-summary-stat--highlight">
-        <span class="trip-summary-label">KILÓMETROS RECORRIDOS</span>
-        <strong id="trip-summary-kilometers"></strong>
+        <span class="trip-summary-label">CÓDIGO DE RESERVA</span>
+        <strong id="trip-summary-code"></strong>
       </article>
       <article class="trip-summary-stat">
-        <span class="trip-summary-label">PAGO TOTAL</span>
-        <strong id="trip-summary-payment"></strong>
+        <span class="trip-summary-label">TOTAL DE RESERVA</span>
+        <strong id="trip-summary-total"></strong>
       </article>
       <article class="trip-summary-stat">
-        <span class="trip-summary-label">DÍAS DE ALQUILER</span>
+        <span class="trip-summary-label">TIPO DE ENTREGA</span>
+        <strong id="trip-summary-delivery"></strong>
+      </article>
+      <article class="trip-summary-stat">
+        <span class="trip-summary-label">DÍAS DE RESERVA</span>
         <strong id="trip-summary-days"></strong>
-      </article>
-      <article class="trip-summary-stat">
-        <span class="trip-summary-label">HORAS ADICIONALES</span>
-        <strong id="trip-summary-hours"></strong>
       </article>
     </div>
     <footer class="trip-summary-footer">
-      <p>Duración calculada con el horario de Bogotá.</p>
+      <p>Resumen de la reserva completada.</p>
       <button class="outline-button" type="button" id="trip-summary-done">Cerrar resumen</button>
     </footer>
   </section>

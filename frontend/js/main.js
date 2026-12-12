@@ -30,6 +30,21 @@
   function fmt(n) {
     return '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
+  function parseDateOnly(value) {
+    var parts = String(value).split('-').map(Number);
+    return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  }
+  function formatDateOnly(value, month) {
+    return new Intl.DateTimeFormat('es-CO', {
+      day: 'numeric',
+      month: month || 'short',
+      year: 'numeric',
+      timeZone: 'UTC'
+    }).format(parseDateOnly(value));
+  }
+  function formatDateRange(start, end) {
+    return formatDateOnly(start) + ' – ' + formatDateOnly(end);
+  }
   function icon(path, size) {
     size = size || 20;
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
@@ -512,20 +527,130 @@
     });
   }
 
-  /* Contador regresivo (Mis viajes) */
-  var cd = document.getElementById('countdown');
-  if (cd) {
-    var t = 2 * 3600 + 18 * 60 + 42;
-    setInterval(function () {
-      if (t > 0) t--;
-      var p = function (n) { return String(n).padStart(2, '0'); };
-      cd.textContent = p(Math.floor(t / 3600)) + ' : ' + p(Math.floor(t % 3600 / 60)) + ' : ' + p(t % 60);
-    }, 1000);
+  var tripsContent = document.getElementById('trips-content');
+  if (tripsContent) {
+    var tripsState = document.getElementById('trips-state'),
+        currentRentals = document.getElementById('current-rentals'),
+        upcomingTrips = document.getElementById('upcoming-trips'),
+        completedTrips = document.getElementById('completed-trips'),
+        currentTemplate = document.getElementById('current-rental-template'),
+        tripTemplate = document.getElementById('trip-row-template'),
+        currentEmpty = document.getElementById('current-empty'),
+        upcomingEmpty = document.getElementById('upcoming-empty'),
+        completedEmpty = document.getElementById('completed-empty'),
+        deliveryLabels = { DOMICILIO: 'Domicilio', SEDE: 'Sede' },
+        statusLabels = {
+          EN_CURSO: 'En curso',
+          PENDIENTE: 'Pendiente',
+          CONFIRMADA: 'Confirmada',
+          COMPLETADA: 'Completada'
+        };
+
+    function setTripData(element, reservation, vehicle) {
+      element.dataset.start = reservation.fecha_inicio;
+      element.dataset.end = reservation.fecha_devolucion;
+      element.dataset.code = reservation.codigo;
+      element.dataset.delivery = reservation.entrega;
+      element.dataset.state = reservation.estado;
+      element.dataset.total = reservation.total_estimado;
+      var image = element.querySelector('img'),
+          name = element.querySelector('[data-vehicle-name]'),
+          dates = element.querySelector('[data-reservation-dates]');
+      image.src = vehicle.imagen_url;
+      image.alt = vehicle.nombre;
+      name.textContent = vehicle.nombre;
+      dates.textContent = formatDateRange(reservation.fecha_inicio, reservation.fecha_devolucion);
+      var code = element.querySelector('[data-reservation-code]'),
+          delivery = element.querySelector('[data-reservation-delivery]');
+      if (code) code.textContent = reservation.codigo;
+      if (delivery) {
+        delivery.textContent = deliveryLabels[reservation.entrega] || reservation.entrega;
+      }
+      var meta = element.querySelector('[data-reservation-meta]');
+      if (meta) {
+        meta.textContent = 'Reserva ' + reservation.codigo + ' · Entrega: ' +
+          (deliveryLabels[reservation.entrega] || reservation.entrega);
+      }
+      element.querySelector('[data-reservation-status]').textContent =
+        statusLabels[reservation.estado] || reservation.estado;
+      element.querySelector('[data-reservation-total]').textContent =
+        fmt(Number(reservation.total_estimado)) + ' COP';
+    }
+
+    function makeTripRow(reservation, vehicle, completed) {
+      var row = tripTemplate.content.firstElementChild.cloneNode(true);
+      setTripData(row, reservation, vehicle);
+      row.classList.toggle('completed-trip', completed);
+      if (completed) {
+        row.setAttribute('role', 'button');
+        row.setAttribute('tabindex', '0');
+        row.setAttribute('aria-haspopup', 'dialog');
+        row.setAttribute('aria-expanded', 'false');
+        row.setAttribute('aria-label', 'Ver resumen de la reserva completada ' + reservation.codigo);
+      }
+      return row;
+    }
+
+    (async function loadTrips() {
+      try {
+        var responses = await Promise.all([
+          window.apiRequest('GET', 'reservas'),
+          window.apiRequest('GET', 'vehiculos')
+        ]);
+        if (!Array.isArray(responses[0].reservas) || !Array.isArray(responses[1].vehiculos)) {
+          throw new Error('La respuesta de viajes no tiene el formato esperado.');
+        }
+
+        var vehiclesById = Object.create(null);
+        responses[1].vehiculos.forEach(function (vehicle) {
+          vehiclesById[vehicle.id] = vehicle;
+        });
+        var current = [],
+            upcoming = [],
+            completed = [];
+        responses[0].reservas.forEach(function (reservation) {
+          if (reservation.estado === 'EN_CURSO') current.push(reservation);
+          else if (reservation.estado === 'PENDIENTE' || reservation.estado === 'CONFIRMADA') {
+            upcoming.push(reservation);
+          } else if (reservation.estado === 'COMPLETADA') completed.push(reservation);
+        });
+
+        function vehicleFor(reservation) {
+          var vehicle = vehiclesById[reservation.vehiculo_id];
+          if (!vehicle) {
+            throw new Error('No se encontró el vehículo de la reserva ' + reservation.codigo + '.');
+          }
+          return vehicle;
+        }
+
+        current.forEach(function (reservation) {
+          var card = currentTemplate.content.firstElementChild.cloneNode(true);
+          setTripData(card, reservation, vehicleFor(reservation));
+          currentRentals.appendChild(card);
+        });
+        upcoming.forEach(function (reservation) {
+          upcomingTrips.appendChild(makeTripRow(reservation, vehicleFor(reservation), false));
+        });
+        completed.forEach(function (reservation) {
+          completedTrips.appendChild(makeTripRow(reservation, vehicleFor(reservation), true));
+        });
+
+        currentEmpty.hidden = current.length > 0;
+        upcomingEmpty.hidden = upcoming.length > 0;
+        completedEmpty.hidden = completed.length > 0;
+        tripsState.hidden = true;
+        tripsContent.hidden = false;
+      } catch (error) {
+        console.error('No se pudieron cargar los viajes:', error);
+        tripsState.textContent = error.message || 'No se pudieron cargar tus viajes. Intenta de nuevo.';
+        tripsState.classList.add('trips-error');
+      }
+    })();
   }
 
-  var historyTrips = document.querySelectorAll('.history-list article'),
-      tripSummaryModal = document.getElementById('trip-summary-modal');
-  if (historyTrips.length && tripSummaryModal) {
+  var tripSummaryModal = document.getElementById('trip-summary-modal'),
+      historyLists = document.querySelectorAll('.history-list');
+  if (historyLists.length && tripSummaryModal) {
     var doneTripSummary = tripSummaryModal.querySelector('#trip-summary-done'),
         activeTrip;
 
@@ -538,56 +663,52 @@
     }
 
     function openTripSummary(trip) {
-      var start = new Date(trip.dataset.start),
-          end = new Date(trip.dataset.end),
-          durationHours = Math.floor((end.getTime() - start.getTime()) / 3600000);
-      if (isNaN(durationHours) || durationHours < 0) {
-        showToast('Resumen no disponible', 'No se pudo determinar la duración del viaje.');
+      var startDate = parseDateOnly(trip.dataset.start),
+          endDate = parseDateOnly(trip.dataset.end),
+          durationDays = Math.round((endDate.getTime() - startDate.getTime()) / 86400000),
+          carName = trip.querySelector('h3').textContent.trim(),
+          image = trip.querySelector('img');
+      if (isNaN(durationDays) || durationDays < 0) {
+        showToast('Resumen no disponible', 'No se pudo determinar la duración de la reserva.');
         return;
       }
 
       if (activeTrip && activeTrip !== trip) activeTrip.setAttribute('aria-expanded', 'false');
       activeTrip = trip;
-      var carName = trip.querySelector('h3').textContent.trim(),
-          dateRange = trip.querySelector('div p').textContent.trim(),
-          image = trip.querySelector('img'),
-          kilometers = trip.querySelector('span').textContent.trim(),
-          summaryHours = durationHours % 24,
-          dateFormat = new Intl.DateTimeFormat('es-CO', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-            timeZone: 'America/Bogota'
-          }),
-          timeFormat = new Intl.DateTimeFormat('es-CO', {
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true,
-            timeZone: 'America/Bogota'
-          });
       tripSummaryModal.querySelector('#trip-summary-image').src = image.getAttribute('src');
       tripSummaryModal.querySelector('#trip-summary-image').alt = carName;
       tripSummaryModal.querySelector('#trip-summary-title').textContent = carName;
-      tripSummaryModal.querySelector('#trip-summary-dates').textContent = dateRange;
-      tripSummaryModal.querySelector('#trip-summary-memory').textContent = 'Tu aventura en ' + trip.dataset.city + ': ' + kilometers + ' recorridos a bordo del ' + carName + '.';
-      tripSummaryModal.querySelector('#trip-summary-start-date').textContent = dateFormat.format(start);
-      tripSummaryModal.querySelector('#trip-summary-start-time').textContent = timeFormat.format(start);
-      tripSummaryModal.querySelector('#trip-summary-end-date').textContent = dateFormat.format(end);
-      tripSummaryModal.querySelector('#trip-summary-end-time').textContent = timeFormat.format(end);
-      tripSummaryModal.querySelector('#trip-summary-city').textContent = trip.dataset.city;
-      tripSummaryModal.querySelector('#trip-summary-kilometers').textContent = kilometers;
-      tripSummaryModal.querySelector('#trip-summary-payment').textContent = trip.querySelector('strong').textContent.trim() + ' COP';
-      tripSummaryModal.querySelector('#trip-summary-days').textContent = Math.floor(durationHours / 24) + ' días';
-      tripSummaryModal.querySelector('#trip-summary-hours').textContent = summaryHours + ' horas';
+      tripSummaryModal.querySelector('#trip-summary-dates').textContent =
+        formatDateRange(trip.dataset.start, trip.dataset.end);
+      tripSummaryModal.querySelector('#trip-summary-memory').textContent =
+        'Reserva completada ' + trip.dataset.code + ' para el ' + carName + '.';
+      tripSummaryModal.querySelector('#trip-summary-start-date').textContent =
+        formatDateOnly(trip.dataset.start, 'long');
+      tripSummaryModal.querySelector('#trip-summary-end-date').textContent =
+        formatDateOnly(trip.dataset.end, 'long');
+      tripSummaryModal.querySelector('#trip-summary-status').textContent =
+        statusLabels[trip.dataset.state] || trip.dataset.state;
+      tripSummaryModal.querySelector('#trip-summary-code').textContent = trip.dataset.code;
+      tripSummaryModal.querySelector('#trip-summary-total').textContent =
+        fmt(Number(trip.dataset.total)) + ' COP';
+      tripSummaryModal.querySelector('#trip-summary-delivery').textContent =
+        deliveryLabels[trip.dataset.delivery] || trip.dataset.delivery;
+      tripSummaryModal.querySelector('#trip-summary-days').textContent =
+        durationDays + (durationDays === 1 ? ' día' : ' días');
       trip.setAttribute('aria-expanded', 'true');
       tripSummaryModal.hidden = false;
       doneTripSummary.focus();
     }
 
-    historyTrips.forEach(function (trip) {
-      trip.addEventListener('click', function () { openTripSummary(trip); });
-      trip.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
+    historyLists.forEach(function (list) {
+      list.addEventListener('click', function (e) {
+        var trip = e.target.closest('article.completed-trip');
+        if (trip && list.contains(trip)) openTripSummary(trip);
+      });
+      list.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var trip = e.target.closest('article.completed-trip');
+        if (trip && list.contains(trip)) {
           e.preventDefault();
           openTripSummary(trip);
         }
