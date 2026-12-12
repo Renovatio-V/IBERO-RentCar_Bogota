@@ -138,7 +138,7 @@
     setTimeout(function () { root.innerHTML = ''; }, 6000);
   }
 
-  function openDetail(key) {
+  function openDetail(key, vehicleId) {
     var car = CARS[key];
     var catalogVehicle = catalogVehicles[key];
     var root = document.getElementById('modal-root');
@@ -202,7 +202,7 @@
     });
     backdrop.querySelector('#detail-book').onclick = function () {
       close();
-      openBooking(key);
+      openBooking(key, Number(vehicleId));
     };
     backdrop.querySelector('#detail-image').onclick = function () {
       var imageModal = document.createElement('div');
@@ -216,10 +216,27 @@
     };
   }
 
-  function openBooking(key) {
+  function openBooking(key, vehicleId) {
     var car = CARS[key];
     var root = document.getElementById('modal-root');
     if (!car || !root) return;
+    if (!Number.isInteger(vehicleId) || vehicleId < 1) {
+      console.error('La reserva no puede continuar porque el vehículo no tiene un ID válido.');
+      return;
+    }
+
+    function dateValue(date) {
+      return date.getFullYear() + '-' +
+        String(date.getMonth() + 1).padStart(2, '0') + '-' +
+        String(date.getDate()).padStart(2, '0');
+    }
+    function followingDate(value) {
+      var parts = value.split('-');
+      return dateValue(new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + 1));
+    }
+    var now = new Date();
+    var today = dateValue(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+    var tomorrow = followingDate(today);
 
     root.innerHTML =
       '<div class="modal-backdrop"><section class="booking-modal" role="dialog" aria-modal="true">' +
@@ -230,13 +247,13 @@
         '<div class="booking-grid"><div class="booking-options">' +
           '<span class="overline">1. ELIGE LAS FECHAS</span>' +
           '<div class="two-fields">' +
-            '<label>Recogida<input type="date" id="bk-from" value="2025-06-06"></label>' +
-            '<label>Devolución<input type="date" id="bk-to" min="2025-06-06" value="2025-06-09"></label>' +
+            '<label>Recogida<input type="date" id="bk-from" min="' + today + '" value="' + today + '" required></label>' +
+            '<label>Devolución<input type="date" id="bk-to" min="' + tomorrow + '" value="' + tomorrow + '" required></label>' +
           '</div>' +
           '<span class="overline">2. ¿DÓNDE LO RECIBES?</span>' +
-          '<button class="delivery-option selected" type="button" data-fee="' + DELIVERY_FEE + '">' +
+          '<button class="delivery-option selected" type="button" data-fee="' + DELIVERY_FEE + '" data-delivery="DOMICILIO">' +
             '<span>' + icon(I.pin) + '</span><div><b>En mi ubicación actual</b><small>Calle 85 #11–53, Bogotá</small></div><i>' + icon(I.check, 14) + '</i></button>' +
-          '<button class="delivery-option" type="button" data-fee="0">' +
+          '<button class="delivery-option" type="button" data-fee="0" data-delivery="SEDE">' +
             '<span>' + icon(I.car) + '</span><div><b>Recoger en sede</b><small>Calle 93B #13–30 · Sin costo</small></div><i></i></button>' +
           '<div class="included">' + icon(I.shield) + '<p><b>Protección esencial incluida</b><br><small>Asistencia 24/7 y cobertura básica.</small></p></div>' +
         '</div>' +
@@ -247,12 +264,14 @@
           '<div class="estimate-line"><span>Tarifa de servicio</span><b id="est-service"></b></div>' +
           '<div class="estimate-line"><span>Entrega</span><b id="est-delivery"></b></div>' +
           '<div class="estimate-total"><span>Total estimado</span><strong id="est-total"></strong></div>' +
+          '<p class="auth-error" id="bk-error" role="alert" hidden></p>' +
           '<button class="primary wide" type="button" id="bk-confirm">Confirmar alquiler ' + icon(I.arrow) + '</button>' +
-          '<small class="fine-print">No se hará ningún cobro hasta confirmar.</small>' +
+          '<small class="fine-print">Este valor es solo un estimado; el total final lo calcula el servidor. No se procesan pagos aquí.</small>' +
         '</aside></div></section></div>';
 
     var bd = root.firstElementChild;
     var from = bd.querySelector('#bk-from'), to = bd.querySelector('#bk-to');
+    var bookingError = bd.querySelector('#bk-error');
 
     function fee() {
       var s = bd.querySelector('.delivery-option.selected');
@@ -269,12 +288,26 @@
       bd.querySelector('#est-delivery').textContent = f ? fmt(f) : 'Gratis';
       bd.querySelector('#est-total').textContent = fmt(base + service + f);
     }
+    function clearBookingError() {
+      bookingError.hidden = true;
+      bookingError.textContent = '';
+    }
     function close() { root.innerHTML = ''; }
 
     bd.querySelector('#bk-close').onclick = close;
     bd.onclick = function (e) { if (e.target === bd) close(); };
-    from.onchange = function () { to.min = from.value; recalc(); };
-    to.onchange = recalc;
+    from.onchange = function () {
+      if (from.value) {
+        to.min = followingDate(from.value);
+        if (!to.value || to.value < to.min) to.value = to.min;
+      }
+      clearBookingError();
+      recalc();
+    };
+    to.onchange = function () {
+      clearBookingError();
+      recalc();
+    };
     bd.querySelectorAll('.delivery-option').forEach(function (btn) {
       btn.onclick = function () {
         bd.querySelectorAll('.delivery-option').forEach(function (b) {
@@ -282,12 +315,48 @@
         });
         btn.classList.add('selected');
         btn.querySelector('i').innerHTML = icon(I.check, 14);
+        clearBookingError();
         recalc();
       };
     });
-    bd.querySelector('#bk-confirm').onclick = function () {
-      close();
-      showToast('¡Alquiler confirmado!', 'Te enviamos los detalles a tu correo.');
+    bd.querySelector('#bk-confirm').onclick = async function () {
+      clearBookingError();
+      if (!from.value || !to.value || from.value < today || to.value <= from.value) {
+        bookingError.textContent = 'Selecciona una fecha de recogida válida y una devolución posterior.';
+        bookingError.hidden = false;
+        return;
+      }
+
+      var deliveryOption = bd.querySelector('.delivery-option.selected');
+      var confirmButton = bd.querySelector('#bk-confirm');
+      var requestData = {
+        vehiculo_id: vehicleId,
+        fecha_inicio: from.value,
+        fecha_devolucion: to.value,
+        entrega: deliveryOption.dataset.delivery
+      };
+      confirmButton.disabled = true;
+      confirmButton.setAttribute('aria-busy', 'true');
+      try {
+        var response = await window.apiRequest('POST', 'reservas', requestData, 201);
+        close();
+        showToast('¡Alquiler confirmado!', response.mensaje || 'La reserva fue confirmada.');
+      } catch (error) {
+        if (error.status === 401) {
+          bookingError.textContent = 'Tu sesión expiró. ';
+          var loginLink = document.createElement('a');
+          loginLink.href = 'index.html';
+          loginLink.className = 'link';
+          loginLink.textContent = 'Inicia sesión nuevamente.';
+          bookingError.appendChild(loginLink);
+        } else {
+          bookingError.textContent = error.apiMessage || error.message;
+        }
+        bookingError.hidden = false;
+      } finally {
+        confirmButton.disabled = false;
+        confirmButton.removeAttribute('aria-busy');
+      }
     };
     recalc();
   }
@@ -297,7 +366,7 @@
     container.querySelectorAll('.car-card').forEach(function (card) {
       card.addEventListener('click', function (e) {
         if (e.target.closest('.favorite')) return;
-        openDetail(card.dataset.car);
+        openDetail(card.dataset.car, card.dataset.id);
       });
       card.querySelector('.favorite').addEventListener('click', function (e) {
         e.stopPropagation();

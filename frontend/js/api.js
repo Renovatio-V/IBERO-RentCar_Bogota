@@ -3,7 +3,7 @@
 
   var API_BASE_URL = 'http://127.0.0.1:5000/api';
 
-  async function apiRequest(method, path, jsonBody) {
+  async function apiRequest(method, path, jsonBody, expectedStatus) {
     method = String(method || 'GET').toUpperCase();
     if (method !== 'GET' && method !== 'POST') {
       throw new Error('El método de la solicitud debe ser GET o POST.');
@@ -39,12 +39,18 @@
     if (data && Object.prototype.hasOwnProperty.call(data, 'error')) {
       var apiError = new Error(String(data.error) + ' (HTTP ' + response.status + ')');
       apiError.status = response.status;
+      apiError.apiMessage = String(data.error);
       throw apiError;
     }
     if (!response.ok) {
       var httpError = new Error('La solicitud a la API falló (HTTP ' + response.status + ').');
       httpError.status = response.status;
       throw httpError;
+    }
+    if (expectedStatus && response.status !== expectedStatus) {
+      var unexpectedStatusError = new Error('La API respondió con un estado inesperado (HTTP ' + response.status + ').');
+      unexpectedStatusError.status = response.status;
+      throw unexpectedStatusError;
     }
     return data;
   }
