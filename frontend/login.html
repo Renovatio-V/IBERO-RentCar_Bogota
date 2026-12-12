@@ -26,13 +26,14 @@
       <span class="overline">BIENVENIDA DE NUEVO</span>
       <h2>Inicia sesión</h2>
       <p class="muted">Tu próximo viaje está a unos clics.</p>
-      <form id="login-form">
-        <label>Correo electrónico<input type="email" value="camila@email.com" required></label>
-        <label>Contraseña<input type="password" value="rentcar2025" required></label>
+      <form id="login-form" aria-describedby="login-error">
+        <label>Correo electrónico<input type="email" name="email" value="camila@email.com" required></label>
+        <label>Contraseña<input type="password" name="contrasena" value="rentcar2025" required></label>
         <div class="between">
-          <label class="checkbox"><input type="checkbox" checked> Recordarme</label>
+          <label class="checkbox"><input type="checkbox" name="recordarme" checked> Recordarme</label>
           <button class="link" type="button">¿Olvidaste tu contraseña?</button>
         </div>
+        <p id="login-error" class="auth-error" role="alert" hidden></p>
         <button class="primary wide" type="submit">Ingresar <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 14 0m-5-5 5 5-5 5"></path></svg></button>
       </form>
       <p class="login-foot">¿Aún no tienes cuenta? <button class="link" type="button">Crear cuenta</button></p>

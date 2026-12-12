@@ -413,12 +413,59 @@
     });
   }
 
-  /* Login → Inicio */
+  /* Autenticación */
   var loginForm = document.getElementById('login-form');
   if (loginForm) {
-    loginForm.addEventListener('submit', function (e) {
+    loginForm.addEventListener('submit', async function (e) {
       e.preventDefault();
-      window.location.href = 'dashboard.html';
+      var errorMessage = loginForm.querySelector('#login-error');
+      var submitButton = loginForm.querySelector('[type="submit"]');
+      errorMessage.hidden = true;
+      errorMessage.textContent = '';
+      submitButton.disabled = true;
+      try {
+        await window.apiRequest('POST', 'auth/login', {
+          email: loginForm.elements.email.value,
+          contrasena: loginForm.elements.contrasena.value,
+          recordarme: loginForm.elements.recordarme.checked
+        });
+        window.location.href = 'dashboard.html';
+      } catch (error) {
+        errorMessage.textContent = error.message;
+        errorMessage.hidden = false;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  }
+
+  var logoutButton = document.getElementById('logout-button');
+  if (logoutButton) {
+    logoutButton.addEventListener('click', async function (e) {
+      e.preventDefault();
+      if (logoutButton.getAttribute('aria-disabled') === 'true') return;
+      var errorMessage = document.getElementById('logout-error');
+      errorMessage.hidden = true;
+      errorMessage.textContent = '';
+      logoutButton.setAttribute('aria-disabled', 'true');
+      try {
+        await window.apiRequest('POST', 'auth/logout');
+        window.location.href = 'index.html';
+      } catch (error) {
+        errorMessage.textContent = error.message;
+        errorMessage.hidden = false;
+        logoutButton.removeAttribute('aria-disabled');
+      }
+    });
+  }
+
+  if (document.body.hasAttribute('data-requires-auth')) {
+    window.apiRequest('GET', 'auth/me').catch(function (error) {
+      if (error.status === 401) {
+        window.location.href = 'index.html';
+        return;
+      }
+      console.error('No se pudo validar la sesión:', error);
     });
   }
 

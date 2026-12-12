@@ -37,10 +37,14 @@
     }
 
     if (data && Object.prototype.hasOwnProperty.call(data, 'error')) {
-      throw new Error(String(data.error) + ' (HTTP ' + response.status + ')');
+      var apiError = new Error(String(data.error) + ' (HTTP ' + response.status + ')');
+      apiError.status = response.status;
+      throw apiError;
     }
     if (!response.ok) {
-      throw new Error('La solicitud a la API falló (HTTP ' + response.status + ').');
+      var httpError = new Error('La solicitud a la API falló (HTTP ' + response.status + ').');
+      httpError.status = response.status;
+      throw httpError;
     }
     return data;
   }

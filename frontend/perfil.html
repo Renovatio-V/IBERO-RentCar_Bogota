@@ -7,7 +7,7 @@
   <meta name="description" content="Tu información, preferencias y actividad.">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="profile-page">
+<body class="profile-page" data-requires-auth>
 <div class="app">
   <aside class="sidebar">
     <div class="brand"><span>R</span><div>RENTCAR<small>BOGOTÁ</small></div></div>
@@ -114,7 +114,8 @@
             <div><span>Documento</span><b>CC •••••• 1842</b></div>
             <div><span>Ciudad</span><b>Bogotá, Colombia</b></div>
           </div>
-          <a class="logout-button" href="login.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M14 3h7v18h-7"></path></svg> Cerrar sesión</a>
+          <a class="logout-button" href="index.html" id="logout-button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M14 3h7v18h-7"></path></svg> Cerrar sesión</a>
+          <p id="logout-error" class="auth-error" role="alert" hidden></p>
         </section>
 
         <section class="profile-main">

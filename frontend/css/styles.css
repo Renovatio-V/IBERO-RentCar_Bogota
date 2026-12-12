@@ -19,6 +19,8 @@ a{text-decoration:none;color:inherit}
 .login-box form>label{margin-top:.9rem;font-size:.65rem;font-weight:700;display:block}
 .login-box form>label input{border:1px solid var(--line);background:#171816;border-radius:.65rem;outline:0;width:100%;margin-top:.4rem;padding:.85rem;color:var(--text)}
 .login-box form>label input:focus{border-color:var(--yellow)}
+.auth-error{color:#fca5a5;font-size:.75rem;line-height:1.45;margin:.7rem 0}
+.auth-error[hidden]{display:none}
 @media (width<=800px){
 .mobile-nav a{color:#777973;background:0 0;border:0;place-items:center;gap:.1rem;width:20%;display:grid}
 .mobile-nav a.active{color:var(--yellow)}
