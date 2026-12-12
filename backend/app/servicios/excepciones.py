@@ -16,3 +16,7 @@ class AutenticacionError(RentCarError):
 
 class NoEncontradoError(RentCarError):
     pass
+
+
+class ConflictoError(RentCarError):
+    pass

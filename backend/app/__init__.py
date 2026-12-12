@@ -33,10 +33,14 @@ def create_app(config: dict | None = None) -> Flask:
         cargar_datos_ejemplo(conexion)
 
     from .rutas.auth import bp as auth_bp
+    from .rutas.billetera import bp as billetera_bp
+    from .rutas.perfil import bp as perfil_bp
     from .rutas.reservas import bp as reservas_bp
     from .rutas.vehiculos import bp as vehiculos_bp
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(billetera_bp)
+    app.register_blueprint(perfil_bp)
     app.register_blueprint(vehiculos_bp)
     app.register_blueprint(reservas_bp)
 
@@ -57,7 +61,9 @@ def create_app(config: dict | None = None) -> Flask:
         if origen in app.config["CORS_ORIGINS"]:
             respuesta.headers["Access-Control-Allow-Origin"] = origen
             respuesta.headers["Access-Control-Allow-Credentials"] = "true"
-            respuesta.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            respuesta.headers["Access-Control-Allow-Methods"] = (
+                "GET, POST, PUT, DELETE, OPTIONS"
+            )
             respuesta.headers["Access-Control-Allow-Headers"] = "Content-Type"
             respuesta.headers.add("Vary", "Origin")
         return respuesta

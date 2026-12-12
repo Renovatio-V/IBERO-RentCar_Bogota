@@ -69,6 +69,33 @@ class ConexionBD:
                     fecha_creacion TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS perfil_usuario (
+                    usuario_id INTEGER PRIMARY KEY,
+                    tipo_documento TEXT NOT NULL DEFAULT '',
+                    ciudad TEXT NOT NULL DEFAULT '',
+                    fecha_actualizacion TEXT NOT NULL,
+                    FOREIGN KEY(usuario_id) REFERENCES usuario(id) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS tarjeta (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    usuario_id INTEGER NOT NULL,
+                    titular TEXT NOT NULL,
+                    marca TEXT NOT NULL,
+                    ultimos_cuatro TEXT NOT NULL
+                        CHECK(length(ultimos_cuatro) = 4),
+                    mes_vencimiento INTEGER NOT NULL
+                        CHECK(mes_vencimiento BETWEEN 1 AND 12),
+                    anio_vencimiento INTEGER NOT NULL,
+                    principal INTEGER NOT NULL DEFAULT 0
+                        CHECK(principal IN (0, 1)),
+                    fecha_creacion TEXT NOT NULL,
+                    FOREIGN KEY(usuario_id) REFERENCES usuario(id) ON DELETE CASCADE
+                );
+
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_tarjeta_usuario_principal
+                ON tarjeta(usuario_id) WHERE principal = 1;
+
                 CREATE TABLE IF NOT EXISTS reserva (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     cliente_id INTEGER NOT NULL,
@@ -90,6 +117,8 @@ class ConexionBD:
                     fecha TEXT NOT NULL,
                     metodo TEXT NOT NULL,
                     estado TEXT NOT NULL,
+                    marca_tarjeta TEXT,
+                    ultimos_cuatro TEXT,
                     fecha_creacion TEXT NOT NULL,
                     FOREIGN KEY(reserva_id) REFERENCES reserva(id)
                 );
@@ -98,3 +127,20 @@ class ConexionBD:
                 ON reserva(vehiculo_id, fecha_inicio, fecha_devolucion);
                 """
             )
+
+            columnas_pago = {
+                fila["name"]
+                for fila in conexion.execute("PRAGMA table_info(pago)").fetchall()
+            }
+            if "marca_tarjeta" not in columnas_pago:
+                conexion.execute("ALTER TABLE pago ADD COLUMN marca_tarjeta TEXT")
+                conexion.execute(
+                    """UPDATE pago SET marca_tarjeta = 'Visa'
+                    WHERE metodo = 'TARJETA'"""
+                )
+            if "ultimos_cuatro" not in columnas_pago:
+                conexion.execute("ALTER TABLE pago ADD COLUMN ultimos_cuatro TEXT")
+                conexion.execute(
+                    """UPDATE pago SET ultimos_cuatro = '4242'
+                    WHERE metodo = 'TARJETA'"""
+                )

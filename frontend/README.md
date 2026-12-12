@@ -10,16 +10,17 @@ Prototipo web de una experiencia de alquiler de vehículos en Bogotá. Incluye p
 
 - Inicio con vehículos recomendados y formulario de búsqueda.
 - Catálogo con filtros por tipo, marca y color.
-- Modal de reserva de demostración con fechas, opciones de entrega y cálculo estimado.
-- Ventana flotante para editar visualmente el perfil; los cambios no se guardan.
-- Páginas de inicio de sesión, viajes, billetera y perfil.
+- Modal de reserva con fechas, opciones de entrega y cálculo estimado; la API valida y guarda la reserva.
+- Perfil conectado para consultar y actualizar datos personales.
+- “Mis viajes” consulta las reservas, muestra el resumen de próximos viajes y permite cancelar reservas pendientes o confirmadas; también permite registrar la devolución de un alquiler en curso.
+- Páginas de inicio de sesión, viajes, billetera y perfil. La billetera consulta tarjetas y movimientos en el backend.
 - Diseño adaptable a distintos tamaños de pantalla.
 
-Este proyecto es un prototipo de interfaz: las reservas, el inicio de sesión y los datos mostrados son demostrativos; no se conectan a un servicio de autenticación ni procesan pagos reales.
+El inicio de sesión, el perfil, el catálogo, las reservas y la gestión de tarjetas/movimientos requieren el backend Flask local descrito en el README principal. La billetera guarda únicamente metadatos de tarjeta (no número completo ni CVV); los movimientos son históricos de demostración. Notificaciones, estadísticas del perfil y pagos siguen siendo demostrativos; no se procesan pagos reales.
 
 ## Cómo verlo localmente
 
-Clona el repositorio y abre `index.html` en un navegador para ver el inicio de sesión. 
+Desde la carpeta `frontend/`, ejecuta `py -m http.server 5199 --bind 127.0.0.1` y abre `http://127.0.0.1:5199/index.html`. Para usar las funciones conectadas también debes iniciar el backend; consulta las instrucciones del README principal.
 
 ## Tecnologías
 
@@ -41,7 +42,8 @@ Clona el repositorio y abre `index.html` en un navegador para ver el inicio de s
 ├── css/
 │   └── styles.css   # Estilos y diseño adaptable
 └── js/
-    └── main.js      # Interacciones de la interfaz
+    ├── api.js       # Cliente HTTP para la API local
+    └── main.js      # Interacciones y conexión de pantallas
 ```
 
 ## Créditos de imágenes

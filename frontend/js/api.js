@@ -5,8 +5,8 @@
 
   async function apiRequest(method, path, jsonBody, expectedStatus) {
     method = String(method || 'GET').toUpperCase();
-    if (method !== 'GET' && method !== 'POST') {
-      throw new Error('El método de la solicitud debe ser GET o POST.');
+    if (method !== 'GET' && method !== 'POST' && method !== 'PUT' && method !== 'DELETE') {
+      throw new Error('El método de la solicitud debe ser GET, POST, PUT o DELETE.');
     }
     if (method === 'GET' && jsonBody !== undefined) {
       throw new Error('Las solicitudes GET no pueden incluir un cuerpo JSON.');

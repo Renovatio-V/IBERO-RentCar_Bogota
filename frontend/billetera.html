@@ -96,26 +96,33 @@
     <div class="content">
       <header class="page-header">
         <div>
-          <span class="overline">PAGOS SEGUROS</span>
+          <span class="overline">GESTIÓN DE TARJETAS</span>
           <h1>Mi billetera</h1>
           <p>Administra tus métodos de pago y movimientos.</p>
         </div>
         <button class="primary" type="button" id="add-card"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Agregar tarjeta</button>
       </header>
 
-      <div class="wallet-grid">
-        <article class="credit-card">
-          <div class="card-brand"><span class="chip"></span><b>VISA</b></div>
-          <p>•••• •••• •••• 4242</p>
-          <div>
-            <span><small>TITULAR</small>CAMILA TORRES</span>
-            <span><small>VENCE</small>09/28</span>
-          </div>
-          <em>PRINCIPAL</em>
-          <button class="card-delete" type="button" aria-label="Eliminar tarjeta Visa que termina en 4242" data-card-delete data-card-brand="Visa" data-card-last-four="4242">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
-          </button>
-        </article>
+      <p class="auth-error" id="wallet-error" role="alert" hidden></p>
+      <button class="outline-button" type="button" id="wallet-retry" hidden>Reintentar</button>
+      <p class="wallet-state-message" id="wallet-loading" role="status">Cargando métodos de pago...</p>
+      <p class="wallet-state-message" id="wallet-card-count" aria-live="polite"></p>
+      <p class="wallet-state-message" id="wallet-empty" hidden>No tienes tarjetas guardadas.</p>
+      <div class="wallet-grid" id="wallet-grid">
+        <template id="credit-card-template">
+          <article class="credit-card">
+            <div class="card-brand"><span class="chip"></span><b data-card-brand></b></div>
+            <p data-card-number></p>
+            <div>
+              <span><small>TITULAR</small><span data-card-holder></span></span>
+              <span><small>VENCE</small><span data-card-expiry></span></span>
+            </div>
+            <em data-card-primary></em>
+            <button class="card-delete" type="button" data-card-delete>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
+            </button>
+          </article>
+        </template>
         <button class="add-card" type="button" id="add-card-2">
           <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
           <b>Agregar método de pago</b>
@@ -126,8 +133,8 @@
       <div class="secure-note">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
         <div>
-          <b>Tus pagos están protegidos</b>
-          <p>Nunca almacenamos el número completo de tus tarjetas.</p>
+          <b>Datos de tarjeta limitados</b>
+          <p>Guardamos solo titular, marca, últimos cuatro dígitos y vencimiento. No almacenamos el número completo ni el código de seguridad, y no procesamos pagos.</p>
         </div>
       </div>
 
@@ -138,23 +145,10 @@
         </div>
       </section>
 
-      <div class="transaction-list">
-        <article>
-          <span class="transaction-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l1-5-2-5H6l-2 5 1 5Z"></path><path d="M7 7l1-3h8l1 3M7 17v3M17 17v3M4 12h16"></path></svg></span>
-          <div><b>Alquiler · Mazda CX-30</b><p>15 mayo 2025 · Visa •••• 4242</p></div>
-          <strong>-$742.000</strong>
-        </article>
-        <article>
-          <span class="transaction-icon transaction-icon--refund"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 14 0m-5-5 5 5-5 5"></path></svg></span>
-          <div><b>Reembolso de depósito</b><p>15 mayo 2025 · Visa •••• 4242</p></div>
-          <strong class="positive">+$180.000</strong>
-        </article>
-        <article>
-          <span class="transaction-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l1-5-2-5H6l-2 5 1 5Z"></path><path d="M7 7l1-3h8l1 3M7 17v3M17 17v3M4 12h16"></path></svg></span>
-          <div><b>Alquiler · Chevrolet Onix</b><p>26 abril 2025 · Visa •••• 4242</p></div>
-          <strong>-$336.000</strong>
-        </article>
-      </div>
+      <p class="auth-error" id="movement-error" role="alert" hidden></p>
+      <p class="wallet-state-message" id="movement-loading" role="status">Cargando movimientos...</p>
+      <p class="wallet-state-message" id="movement-empty" hidden>No hay movimientos registrados.</p>
+      <div class="transaction-list" id="transaction-list" aria-live="polite"></div>
     </div>
   </main>
 

@@ -5,7 +5,32 @@ RENTCAR Bogotá es un prototipo para explorar vehículos y gestionar reservas de
 ## Componentes
 
 - **Frontend (`frontend/`)**: catálogo con filtros y galerías, autenticación, reservas y consulta de viajes. Las imágenes de demostración se guardan únicamente en `frontend/img/`; SQLite almacena sus rutas relativas (`img/<archivo>`).
-- **Backend (`backend/`)**: API REST con sesiones, catálogo y creación/consulta de reservas. Calcula las tarifas y valida la disponibilidad.
+- **Backend (`backend/`)**: API REST con sesiones, perfil personal, catálogo, reservas, cancelación de próximos viajes, referencias de tarjetas y consulta de movimientos históricos de demostración. Calcula tarifas, valida disponibilidad y permite registrar la devolución de un alquiler en curso.
+
+## Documentación
+
+- [Manual técnico](docs/manual-tecnico.md)
+- [Manual de usuario](docs/manual-usuario.md)
+
+## Inicio rápido
+
+Desde la raíz del repositorio, inicia cada componente en una terminal PowerShell separada:
+
+```powershell
+# Terminal 1: backend
+cd backend
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py
+```
+
+```powershell
+# Terminal 2: frontend
+cd frontend
+py -m http.server 5199 --bind 127.0.0.1
+```
+
+Abre `http://127.0.0.1:5199/index.html`.
 
 ## Ejecución local en Windows
 
@@ -48,7 +73,7 @@ Desde la carpeta `backend/`:
 - Cliente: `camila@email.com` / `rentcar2025`
 - Administrador: `admin@rentcar.co` / `admin2026`
 
-La billetera y el perfil son demostrativos; los cambios del perfil no se guardan y no se procesan pagos reales.
+El perfil permite consultar y actualizar datos personales. La billetera guarda metadatos de hasta tres tarjetas por usuario y muestra movimientos históricos de demostración; no almacena números completos ni CVV y no procesa pagos reales.
 
 ## GitHub Pages
 

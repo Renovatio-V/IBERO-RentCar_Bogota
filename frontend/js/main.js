@@ -26,6 +26,21 @@
   };
   var catalogVehicles = Object.create(null);
   var SERVICE_RATE = 0.08, DELIVERY_FEE = 25000;
+  var LOGIN_EMAIL_STORAGE_KEY = 'rentcar-login-email';
+
+  function rememberLoginEmail(email, remember) {
+    if (remember) {
+      window.localStorage.setItem(LOGIN_EMAIL_STORAGE_KEY, email);
+    } else {
+      window.localStorage.removeItem(LOGIN_EMAIL_STORAGE_KEY);
+    }
+  }
+
+  function syncRememberedLoginEmail(email) {
+    if (window.localStorage.getItem(LOGIN_EMAIL_STORAGE_KEY)) {
+      window.localStorage.setItem(LOGIN_EMAIL_STORAGE_KEY, email);
+    }
+  }
 
   function fmt(n) {
     return '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -543,10 +558,12 @@
           EN_CURSO: 'En curso',
           PENDIENTE: 'Pendiente',
           CONFIRMADA: 'Confirmada',
-          COMPLETADA: 'Completada'
+          COMPLETADA: 'Completada',
+          CANCELADA: 'Cancelada'
         };
 
     function setTripData(element, reservation, vehicle) {
+      element.dataset.reservationId = reservation.id;
       element.dataset.start = reservation.fecha_inicio;
       element.dataset.end = reservation.fecha_devolucion;
       element.dataset.code = reservation.codigo;
@@ -581,13 +598,17 @@
       var row = tripTemplate.content.firstElementChild.cloneNode(true);
       setTripData(row, reservation, vehicle);
       row.classList.toggle('completed-trip', completed);
-      if (completed) {
-        row.setAttribute('role', 'button');
-        row.setAttribute('tabindex', '0');
-        row.setAttribute('aria-haspopup', 'dialog');
-        row.setAttribute('aria-expanded', 'false');
-        row.setAttribute('aria-label', 'Ver resumen de la reserva completada ' + reservation.codigo);
-      }
+      row.classList.toggle('upcoming-trip', !completed);
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
+      row.setAttribute('aria-haspopup', 'dialog');
+      row.setAttribute('aria-expanded', 'false');
+      row.setAttribute(
+        'aria-label',
+        completed ?
+          'Ver resumen de la reserva completada ' + reservation.codigo :
+          'Ver resumen y opciones de cancelación para la reserva ' + reservation.codigo
+      );
       return row;
     }
 
@@ -626,6 +647,34 @@
         current.forEach(function (reservation) {
           var card = currentTemplate.content.firstElementChild.cloneNode(true);
           setTripData(card, reservation, vehicleFor(reservation));
+          var finishButton = card.querySelector('[data-finish-rent]'),
+              finishError = card.querySelector('[data-finish-error]');
+          finishButton.addEventListener('click', async function () {
+            if (!window.confirm(
+              '¿Confirmas que entregaste al propietario el vehículo de la reserva ' +
+              reservation.codigo + ' al propietario?'
+            )) return;
+
+            finishButton.disabled = true;
+            finishButton.setAttribute('aria-busy', 'true');
+            finishError.hidden = true;
+            finishError.textContent = '';
+            try {
+              await window.apiRequest(
+                'POST', 'reservas/' + reservation.id + '/finalizar'
+              );
+              window.location.reload();
+            } catch (error) {
+              finishError.textContent = error.apiMessage || error.message;
+              finishError.hidden = false;
+              if (error.status === 401) {
+                window.location.href = 'index.html';
+              }
+            } finally {
+              finishButton.disabled = false;
+              finishButton.removeAttribute('aria-busy');
+            }
+          });
           currentRentals.appendChild(card);
         });
         upcoming.forEach(function (reservation) {
@@ -652,14 +701,22 @@
       historyLists = document.querySelectorAll('.history-list');
   if (historyLists.length && tripSummaryModal) {
     var doneTripSummary = tripSummaryModal.querySelector('#trip-summary-done'),
+        cancelTripSummary = tripSummaryModal.querySelector('#trip-summary-cancel'),
+        tripSummaryError = tripSummaryModal.querySelector('#trip-summary-error'),
+        upcomingTrips = document.getElementById('upcoming-trips'),
+        upcomingEmpty = document.getElementById('upcoming-empty'),
         activeTrip;
 
     function closeTripSummaryDialog() {
+      var focusTarget = activeTrip && document.contains(activeTrip) ? activeTrip : null;
       tripSummaryModal.hidden = true;
-      if (activeTrip) {
-        activeTrip.setAttribute('aria-expanded', 'false');
-        activeTrip.focus();
+      if (focusTarget) {
+        focusTarget.setAttribute('aria-expanded', 'false');
+        focusTarget.focus();
+      } else if (upcomingTrips) {
+        upcomingTrips.focus();
       }
+      activeTrip = null;
     }
 
     function openTripSummary(trip) {
@@ -667,7 +724,8 @@
           endDate = parseDateOnly(trip.dataset.end),
           durationDays = Math.round((endDate.getTime() - startDate.getTime()) / 86400000),
           carName = trip.querySelector('h3').textContent.trim(),
-          image = trip.querySelector('img');
+          image = trip.querySelector('img'),
+          isUpcoming = trip.classList.contains('upcoming-trip');
       if (isNaN(durationDays) || durationDays < 0) {
         showToast('Resumen no disponible', 'No se pudo determinar la duración de la reserva.');
         return;
@@ -678,10 +736,19 @@
       tripSummaryModal.querySelector('#trip-summary-image').src = image.getAttribute('src');
       tripSummaryModal.querySelector('#trip-summary-image').alt = carName;
       tripSummaryModal.querySelector('#trip-summary-title').textContent = carName;
+      tripSummaryModal.querySelector('#trip-summary-badge-label').textContent =
+        isUpcoming ? 'PRÓXIMO VIAJE' : 'AVENTURA COMPLETADA';
+      tripSummaryModal.querySelector('[data-summary-completed-icon]').hidden = isUpcoming;
+      tripSummaryModal.querySelector('[data-summary-upcoming-icon]').hidden = !isUpcoming;
       tripSummaryModal.querySelector('#trip-summary-dates').textContent =
         formatDateRange(trip.dataset.start, trip.dataset.end);
       tripSummaryModal.querySelector('#trip-summary-memory').textContent =
-        'Reserva completada ' + trip.dataset.code + ' para el ' + carName + '.';
+        (isUpcoming ? 'Reserva ' + (statusLabels[trip.dataset.state] || trip.dataset.state).toLowerCase() :
+          'Reserva completada') + ' ' + trip.dataset.code + ' para el ' + carName + '.';
+      tripSummaryModal.querySelector('#trip-summary-start-label').textContent =
+        isUpcoming ? 'RECOGIDA PREVISTA' : 'FECHA DE ALQUILER';
+      tripSummaryModal.querySelector('#trip-summary-end-label').textContent =
+        isUpcoming ? 'DEVOLUCIÓN PREVISTA' : 'FIN DEL SERVICIO';
       tripSummaryModal.querySelector('#trip-summary-start-date').textContent =
         formatDateOnly(trip.dataset.start, 'long');
       tripSummaryModal.querySelector('#trip-summary-end-date').textContent =
@@ -695,6 +762,15 @@
         deliveryLabels[trip.dataset.delivery] || trip.dataset.delivery;
       tripSummaryModal.querySelector('#trip-summary-days').textContent =
         durationDays + (durationDays === 1 ? ' día' : ' días');
+      tripSummaryModal.querySelector('#trip-summary-footer-copy').textContent =
+        isUpcoming ?
+          'Puedes cancelar esta reserva desde aquí. Esta demostración no procesa cobros ni reembolsos.' :
+          'Resumen de la reserva completada.';
+      cancelTripSummary.hidden = !isUpcoming;
+      cancelTripSummary.disabled = false;
+      cancelTripSummary.removeAttribute('aria-busy');
+      tripSummaryError.hidden = true;
+      tripSummaryError.textContent = '';
       trip.setAttribute('aria-expanded', 'true');
       tripSummaryModal.hidden = false;
       doneTripSummary.focus();
@@ -702,17 +778,57 @@
 
     historyLists.forEach(function (list) {
       list.addEventListener('click', function (e) {
-        var trip = e.target.closest('article.completed-trip');
+        var trip = e.target.closest('article.completed-trip, article.upcoming-trip');
         if (trip && list.contains(trip)) openTripSummary(trip);
       });
       list.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
-        var trip = e.target.closest('article.completed-trip');
+        var trip = e.target.closest('article.completed-trip, article.upcoming-trip');
         if (trip && list.contains(trip)) {
           e.preventDefault();
           openTripSummary(trip);
         }
       });
+    });
+    cancelTripSummary.addEventListener('click', async function () {
+      if (!activeTrip || !activeTrip.classList.contains('upcoming-trip')) return;
+      var reservationId = activeTrip.dataset.reservationId,
+          reservationCode = activeTrip.dataset.code;
+      if (!window.confirm(
+        '¿Cancelar la reserva ' + reservationCode +
+        '? Dejará de aparecer entre tus próximos viajes.'
+      )) return;
+
+      cancelTripSummary.disabled = true;
+      cancelTripSummary.setAttribute('aria-busy', 'true');
+      tripSummaryError.hidden = true;
+      tripSummaryError.textContent = '';
+      try {
+        await window.apiRequest(
+          'POST', 'reservas/' + encodeURIComponent(reservationId) + '/cancelar'
+        );
+        activeTrip.remove();
+        activeTrip = null;
+        upcomingEmpty.hidden =
+          upcomingTrips.querySelectorAll('.upcoming-trip').length > 0;
+        tripSummaryModal.hidden = true;
+        upcomingTrips.focus();
+        showToast(
+          'Reserva cancelada',
+          'La reserva ' + reservationCode + ' se canceló correctamente.'
+        );
+      } catch (error) {
+        tripSummaryError.textContent = error.apiMessage || error.message;
+        tripSummaryError.hidden = false;
+        if (error.status === 401) {
+          window.location.href = 'index.html';
+        }
+      } finally {
+        if (!tripSummaryModal.hidden) {
+          cancelTripSummary.disabled = false;
+          cancelTripSummary.removeAttribute('aria-busy');
+        }
+      }
     });
     doneTripSummary.addEventListener('click', closeTripSummaryDialog);
     tripSummaryModal.addEventListener('click', function (e) {
@@ -726,6 +842,11 @@
   /* Autenticación */
   var loginForm = document.getElementById('login-form');
   if (loginForm) {
+    var rememberedLoginEmail = window.localStorage.getItem(LOGIN_EMAIL_STORAGE_KEY);
+    if (rememberedLoginEmail) {
+      loginForm.elements.email.value = rememberedLoginEmail;
+    }
+
     loginForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       var errorMessage = loginForm.querySelector('#login-error');
@@ -733,12 +854,14 @@
       errorMessage.hidden = true;
       errorMessage.textContent = '';
       submitButton.disabled = true;
+      var email = loginForm.elements.email.value.trim();
       try {
         await window.apiRequest('POST', 'auth/login', {
-          email: loginForm.elements.email.value,
+          email: email,
           contrasena: loginForm.elements.contrasena.value,
           recordarme: loginForm.elements.recordarme.checked
         });
+        rememberLoginEmail(email, loginForm.elements.recordarme.checked);
         window.location.href = 'dashboard.html';
       } catch (error) {
         errorMessage.textContent = error.message;
@@ -770,7 +893,23 @@
   }
 
   if (document.body.hasAttribute('data-requires-auth')) {
-    window.apiRequest('GET', 'auth/me').catch(function (error) {
+    window.apiRequest('GET', 'auth/me').then(function (response) {
+      var user = response.usuario;
+      if (!user) return;
+      syncRememberedLoginEmail(user.email);
+      var nameParts = String(user.nombre || '').trim().split(/\s+/),
+          firstName = nameParts[0] || '';
+      document.querySelectorAll('.side-profile b').forEach(function (element) {
+        element.textContent = user.nombre || '';
+      });
+      document.querySelectorAll('.side-profile .avatar, .mini-profile .avatar')
+        .forEach(function (element) {
+          element.textContent = user.iniciales || '—';
+        });
+      document.querySelectorAll('.mini-profile b').forEach(function (element) {
+        element.textContent = firstName;
+      });
+    }).catch(function (error) {
       if (error.status === 401) {
         window.location.href = 'index.html';
         return;
@@ -779,14 +918,68 @@
     });
   }
 
-  /* Editor visual del perfil: los cambios no se persisten */
+  /* Perfil cargado y guardado mediante la API. */
   var editProfileButton = document.getElementById('edit-profile'),
       profileEditModal = document.getElementById('profile-edit-modal');
   if (editProfileButton && profileEditModal) {
     var closeProfileEditor = profileEditModal.querySelector('#profile-edit-close'),
         cancelProfileEditor = profileEditModal.querySelector('#profile-edit-cancel'),
         profileEditForm = profileEditModal.querySelector('#profile-edit-form'),
+        profileLoadError = document.getElementById('profile-load-error'),
+        profileSaveError = document.getElementById('profile-save-error'),
+        profileSaveButton = profileEditForm.querySelector('[type="submit"]'),
         previousFocus;
+
+    function renderProfile(profile) {
+      var nameParts = String(profile.nombre || '').trim().split(/\s+/).filter(Boolean),
+          initials = nameParts.slice(0, 2).map(function (part) {
+            return part.charAt(0);
+          }).join('').toUpperCase(),
+          documentNumber = String(profile.documento || ''),
+          documentLabel = profile.tipo_documento || '';
+
+      document.getElementById('profile-name').textContent = profile.nombre;
+      document.getElementById('profile-email').textContent = profile.email;
+      document.getElementById('profile-phone').textContent = profile.telefono || '—';
+      document.getElementById('profile-city').textContent = profile.ciudad || '—';
+      document.getElementById('profile-document').textContent =
+        documentLabel + (documentNumber.length > 4
+          ? ' •••••• ' + documentNumber.slice(-4)
+          : (documentNumber ? ' ' + documentNumber : ''));
+      document.getElementById('profile-avatar').firstChild.textContent = initials || '—';
+      document.getElementById('profile-sidebar-initials').textContent = initials || '—';
+      document.getElementById('profile-sidebar-name').textContent = profile.nombre;
+      document.getElementById('profile-topbar-initials').textContent = initials || '—';
+      document.getElementById('profile-topbar-name').textContent =
+        nameParts[0] || profile.nombre;
+
+      profileEditForm.elements.namedItem('nombre').value = profile.nombre || '';
+      profileEditForm.elements.namedItem('email').value = profile.email || '';
+      profileEditForm.elements.namedItem('telefono').value = profile.telefono || '';
+      profileEditForm.elements.namedItem('tipo_documento').value =
+        profile.tipo_documento || '';
+      profileEditForm.elements.namedItem('documento').value = documentNumber;
+      profileEditForm.elements.namedItem('ciudad').value = profile.ciudad || '';
+    }
+
+    async function loadProfile() {
+      editProfileButton.disabled = true;
+      profileLoadError.hidden = true;
+      try {
+        var response = await window.apiRequest('GET', 'perfil');
+        renderProfile(response.perfil);
+      } catch (error) {
+        profileLoadError.textContent = error.message;
+        profileLoadError.hidden = false;
+        document.getElementById('profile-name').textContent =
+          'No se pudo cargar el perfil';
+        if (error.status === 401) {
+          window.location.href = 'index.html';
+        }
+      } finally {
+        editProfileButton.disabled = false;
+      }
+    }
 
     function closeProfileEdit() {
       profileEditModal.hidden = true;
@@ -808,8 +1001,38 @@
     });
     profileEditForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      showToast('Edición de perfil', 'Los cambios aún no se guardan.');
+      profileSaveError.hidden = true;
+      profileSaveError.textContent = '';
+      profileSaveButton.disabled = true;
+      profileEditForm.setAttribute('aria-busy', 'true');
+
+      var requestData = {
+        nombre: profileEditForm.elements.namedItem('nombre').value,
+        email: profileEditForm.elements.namedItem('email').value,
+        telefono: profileEditForm.elements.namedItem('telefono').value,
+        tipo_documento: profileEditForm.elements.namedItem('tipo_documento').value,
+        documento: profileEditForm.elements.namedItem('documento').value,
+        ciudad: profileEditForm.elements.namedItem('ciudad').value
+      };
+
+      window.apiRequest('PUT', 'perfil', requestData).then(function (response) {
+        renderProfile(response.perfil);
+        syncRememberedLoginEmail(response.perfil.email);
+        closeProfileEdit();
+        showToast('Perfil actualizado', 'Tus datos se guardaron correctamente.');
+      }).catch(function (error) {
+        profileSaveError.textContent = error.message;
+        profileSaveError.hidden = false;
+        if (error.status === 401) {
+          window.location.href = 'index.html';
+        }
+      }).finally(function () {
+        profileSaveButton.disabled = false;
+        profileEditForm.removeAttribute('aria-busy');
+      });
     });
+
+    loadProfile();
   }
 
   var savedAddressesToggle = document.getElementById('saved-addresses-toggle'),
@@ -873,45 +1096,165 @@
   var paymentModalRoot = document.getElementById('modal-root'),
       addPaymentButtons = document.querySelectorAll('#add-card, #add-card-2'),
       addCardTile = document.getElementById('add-card-2'),
-      walletGrid = document.querySelector('.wallet-grid');
+      walletGrid = document.getElementById('wallet-grid'),
+      cardTemplate = document.getElementById('credit-card-template'),
+      walletError = document.getElementById('wallet-error'),
+      walletLoading = document.getElementById('wallet-loading'),
+      walletRetry = document.getElementById('wallet-retry'),
+      walletCardCount = document.getElementById('wallet-card-count'),
+      walletEmpty = document.getElementById('wallet-empty'),
+      movementError = document.getElementById('movement-error'),
+      movementLoading = document.getElementById('movement-loading'),
+      movementEmpty = document.getElementById('movement-empty'),
+      transactionList = document.getElementById('transaction-list'),
+      walletReady = false;
 
-  function createCardDeleteButton(brand, lastFour) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'card-delete';
-    button.setAttribute('aria-label', 'Eliminar tarjeta ' + brand + ' que termina en ' + lastFour);
-    button.setAttribute('data-card-delete', '');
-    button.setAttribute('data-card-brand', brand);
-    button.setAttribute('data-card-last-four', lastFour);
-    button.innerHTML = icon(I.trash, 18);
-    return button;
+  function setWalletFailure(error) {
+    walletLoading.hidden = true;
+    movementLoading.hidden = true;
+    walletError.hidden = false;
+    movementError.hidden = false;
+    if (error.status === 401) {
+      walletError.innerHTML = 'Tu sesión expiró. <a href="index.html">Inicia sesión nuevamente</a>.';
+      movementError.textContent = 'Inicia sesión para consultar tus movimientos.';
+    } else {
+      walletError.textContent = error.message || 'No se pudo cargar la billetera.';
+      movementError.textContent = error.message || 'No se pudieron cargar los movimientos.';
+    }
+    walletRetry.hidden = false;
+  }
+
+  function createCardElement(savedCard) {
+    var card = cardTemplate.content.firstElementChild.cloneNode(true),
+        brand = String(savedCard.marca || ''),
+        lastFour = String(savedCard.ultimos_cuatro || ''),
+        deleteButton = card.querySelector('[data-card-delete]');
+
+    card.dataset.cardId = savedCard.id;
+    if (!savedCard.principal) card.classList.add('alternate');
+    card.querySelector('[data-card-brand]').textContent = brand.toUpperCase();
+    card.querySelector('[data-card-number]').textContent = '•••• •••• •••• ' + lastFour;
+    card.querySelector('[data-card-holder]').textContent = savedCard.titular;
+    card.querySelector('[data-card-expiry]').textContent =
+      String(savedCard.mes_vencimiento).padStart(2, '0') + '/' +
+      String(savedCard.anio_vencimiento).slice(-2);
+    card.querySelector('[data-card-primary]').textContent =
+      savedCard.principal ? 'PRINCIPAL' : 'GUARDADA';
+    deleteButton.setAttribute(
+      'aria-label',
+      'Eliminar tarjeta ' + brand + ' que termina en ' + lastFour
+    );
+    deleteButton.setAttribute('data-card-delete', '');
+    deleteButton.setAttribute('data-card-brand', brand);
+    deleteButton.setAttribute('data-card-last-four', lastFour);
+    deleteButton.setAttribute('data-card-id', savedCard.id);
+    return card;
+  }
+
+  function renderCards(cards) {
+    walletGrid.querySelectorAll('.credit-card').forEach(function (card) {
+      card.remove();
+    });
+    cards.forEach(function (savedCard) {
+      walletGrid.insertBefore(createCardElement(savedCard), addCardTile);
+    });
+    walletCardCount.textContent = cards.length + ' de 3 tarjetas guardadas.';
+    walletEmpty.hidden = cards.length !== 0;
+    addCardTile.hidden = cards.length >= 3;
+    addPaymentButtons.forEach(function (button) {
+      button.disabled = cards.length >= 3;
+      button.title = cards.length >= 3 ? 'Límite de tres tarjetas alcanzado' : '';
+    });
+  }
+
+  function formatMovementDate(value) {
+    var dateValue = new Date(value);
+    if (Number.isNaN(dateValue.getTime())) return 'Fecha no disponible';
+    return new Intl.DateTimeFormat('es-CO', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).format(dateValue);
+  }
+
+  function renderMovements(movements) {
+    transactionList.innerHTML = '';
+    movementEmpty.hidden = movements.length !== 0;
+    movements.forEach(function (movement) {
+      var isRefund = movement.estado === 'REEMBOLSADO',
+          article = document.createElement('article'),
+          movementIcon = document.createElement('span'),
+          details = document.createElement('div'),
+          title = document.createElement('b'),
+          description = document.createElement('p'),
+          amount = document.createElement('strong'),
+          vehicle = [movement.vehiculo_marca, movement.vehiculo_modelo]
+            .filter(Boolean).join(' '),
+          paymentMethod = movement.marca_tarjeta ?
+            movement.marca_tarjeta + (movement.ultimos_cuatro ?
+              ' •••• ' + movement.ultimos_cuatro : '') :
+            movement.metodo;
+
+      article.appendChild(movementIcon);
+      movementIcon.className = 'transaction-icon' +
+        (isRefund ? ' transaction-icon--refund' : '');
+      movementIcon.innerHTML = icon(isRefund ? I.arrow : I.car);
+      title.textContent = (isRefund ? 'Reembolso · ' : 'Alquiler · ') +
+        (vehicle || 'Vehículo');
+      description.textContent =
+        formatMovementDate(movement.fecha) + ' · ' + paymentMethod;
+      amount.textContent = (isRefund ? '+' : '−') + fmt(movement.valor);
+      if (isRefund) amount.className = 'positive';
+      details.appendChild(title);
+      details.appendChild(description);
+      article.appendChild(details);
+      article.appendChild(amount);
+      transactionList.appendChild(article);
+    });
+  }
+
+  async function loadWallet() {
+    if (!walletGrid) return;
+    walletReady = false;
+    walletError.hidden = true;
+    movementError.hidden = true;
+    walletRetry.hidden = true;
+    walletLoading.hidden = false;
+    movementLoading.hidden = false;
+    addPaymentButtons.forEach(function (button) {
+      button.disabled = true;
+    });
+
+    try {
+      var responses = await Promise.all([
+        window.apiRequest('GET', 'tarjetas'),
+        window.apiRequest('GET', 'movimientos')
+      ]);
+      if (!responses[0] || !Array.isArray(responses[0].tarjetas) ||
+          !responses[1] || !Array.isArray(responses[1].movimientos)) {
+        throw new Error('El servidor devolvió datos de billetera con un formato no válido.');
+      }
+      renderCards(responses[0].tarjetas);
+      renderMovements(responses[1].movimientos);
+      walletReady = true;
+      walletLoading.hidden = true;
+      movementLoading.hidden = true;
+    } catch (error) {
+      setWalletFailure(error);
+    }
   }
 
   function openDeleteCardConfirmation(card, deleteButton) {
-    if (!paymentModalRoot) {
-      console.error('Card deletion confirmation cannot be opened because #modal-root is missing.');
-      return;
-    }
-
+    if (!paymentModalRoot) return;
     var brand = deleteButton.getAttribute('data-card-brand'),
         lastFour = deleteButton.getAttribute('data-card-last-four'),
-        cardBrand = card.querySelector('.card-brand b'),
-        cardNumber = card.querySelector('.credit-card > p'),
-        cardDetails = card.querySelector('.credit-card > div:last-of-type'),
-        holder = cardDetails && cardDetails.children[0],
-        expiry = cardDetails && cardDetails.children[1],
-        badge = card.querySelector('em'),
-        wasPrimary = badge && badge.textContent === 'PRINCIPAL',
-        hasReplacement = Array.prototype.some.call(walletGrid.querySelectorAll('.credit-card'), function (savedCard) {
-          return savedCard !== card;
-        });
+        cardId = deleteButton.getAttribute('data-card-id'),
+        holder = card.querySelector('[data-card-holder]'),
+        expiry = card.querySelector('[data-card-expiry]'),
+        wasPrimary = card.querySelector('[data-card-primary]').textContent === 'PRINCIPAL',
+        hasReplacement = walletGrid.querySelectorAll('.credit-card').length > 1,
+        previousFocus = deleteButton;
 
-    if (!brand || !lastFour || !cardBrand || !cardNumber || !holder || !expiry) {
-      console.error('Card deletion confirmation cannot be opened because the selected card is incomplete.');
-      return;
-    }
-
-    var previousFocus = deleteButton;
     paymentModalRoot.innerHTML =
       '<div class="modal-backdrop payment-backdrop card-delete-backdrop">' +
         '<section class="profile-edit-dialog payment-dialog card-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-card-title" aria-describedby="delete-card-description delete-card-impact">' +
@@ -930,6 +1273,7 @@
             '</div>' +
           '</div>' +
           '<p class="delete-card-impact" id="delete-card-impact"></p>' +
+          '<p class="auth-error" data-delete-card-error role="alert" hidden></p>' +
           '<footer class="profile-edit-actions">' +
             '<button class="outline-button" type="button" data-delete-card-close>Conservar tarjeta</button>' +
             '<button class="delete-card-confirm" type="button">Eliminar tarjeta</button>' +
@@ -940,39 +1284,46 @@
     var backdrop = paymentModalRoot.firstElementChild,
         dialog = backdrop.querySelector('.card-delete-dialog'),
         primaryBadge = dialog.querySelector('[data-delete-card-primary]'),
+        errorMessage = dialog.querySelector('[data-delete-card-error]'),
+        confirmButton = dialog.querySelector('.delete-card-confirm'),
         impact = wasPrimary ?
           (hasReplacement ?
             'Esta es tu tarjeta principal. Otra tarjeta guardada pasará a ser la principal. Tus movimientos anteriores se conservarán.' :
             'Esta es tu tarjeta principal. Al eliminarla, no quedarán métodos de pago guardados. Tus movimientos anteriores se conservarán.') :
           'La tarjeta se quitará de tu billetera. Tus movimientos anteriores se conservarán.';
 
-    dialog.querySelector('[data-delete-card-brand]').textContent = cardBrand.textContent.trim();
-    dialog.querySelector('[data-delete-card-number]').textContent = cardNumber.textContent.trim();
-    dialog.querySelector('[data-delete-card-holder]').textContent = (holder.lastChild.nodeValue || '').trim();
-    dialog.querySelector('[data-delete-card-expiry]').textContent = (expiry.lastChild.nodeValue || '').trim();
-    dialog.querySelector('.delete-card-preview').setAttribute('aria-label', 'Tarjeta ' + brand + ' que termina en ' + lastFour);
+    dialog.querySelector('[data-delete-card-brand]').textContent = brand;
+    dialog.querySelector('[data-delete-card-number]').textContent =
+      '•••• •••• •••• ' + lastFour;
+    dialog.querySelector('[data-delete-card-holder]').textContent = holder.textContent;
+    dialog.querySelector('[data-delete-card-expiry]').textContent = expiry.textContent;
+    dialog.querySelector('.delete-card-preview').setAttribute(
+      'aria-label', 'Tarjeta ' + brand + ' que termina en ' + lastFour
+    );
     primaryBadge.hidden = !wasPrimary;
     dialog.querySelector('#delete-card-impact').textContent = impact;
 
     function close() {
       document.removeEventListener('keydown', onDeleteCardKeydown);
       paymentModalRoot.innerHTML = '';
-      previousFocus.focus();
+      var target = document.contains(previousFocus) ? previousFocus :
+        walletGrid.querySelector('.card-delete') || addCardTile;
+      if (target) target.focus();
     }
 
-    function confirmDelete() {
-      card.remove();
-      if (wasPrimary) {
-        var nextCard = walletGrid.querySelector('.credit-card'),
-            nextBadge = nextCard && nextCard.querySelector('em');
-        if (nextBadge) nextBadge.textContent = 'PRINCIPAL';
+    async function confirmDelete() {
+      confirmButton.disabled = true;
+      errorMessage.hidden = true;
+      try {
+        await window.apiRequest('DELETE', 'tarjetas/' + encodeURIComponent(cardId));
+        await loadWallet();
+        close();
+        showToast('Tarjeta eliminada', 'La tarjeta terminada en ' + lastFour + ' se quitó de tu billetera.');
+      } catch (error) {
+        errorMessage.textContent = error.apiMessage || error.message;
+        errorMessage.hidden = false;
+        confirmButton.disabled = false;
       }
-
-      document.removeEventListener('keydown', onDeleteCardKeydown);
-      paymentModalRoot.innerHTML = '';
-      var nextFocus = walletGrid.querySelector('.card-delete') || addCardTile;
-      if (nextFocus) nextFocus.focus();
-      showToast('Tarjeta eliminada', 'La tarjeta terminada en ' + lastFour + ' se quitó de tu billetera.');
     }
 
     function onDeleteCardKeydown(e) {
@@ -981,7 +1332,6 @@
         return;
       }
       if (e.key !== 'Tab') return;
-
       var focusableButtons = dialog.querySelectorAll('button:not([disabled])'),
           firstButton = focusableButtons[0],
           lastButton = focusableButtons[focusableButtons.length - 1];
@@ -997,7 +1347,7 @@
     backdrop.querySelectorAll('[data-delete-card-close]').forEach(function (button) {
       button.addEventListener('click', close);
     });
-    dialog.querySelector('.delete-card-confirm').addEventListener('click', confirmDelete);
+    confirmButton.addEventListener('click', confirmDelete);
     backdrop.addEventListener('click', function (e) {
       if (e.target === backdrop) close();
     });
@@ -1009,44 +1359,64 @@
     walletGrid.addEventListener('click', function (e) {
       var deleteButton = e.target.closest('[data-card-delete]');
       if (!deleteButton || !walletGrid.contains(deleteButton)) return;
-
       var card = deleteButton.closest('.credit-card');
-      if (!card) {
-        console.error('Card deletion cannot continue because the selected card was not found.');
-        return;
-      }
-      openDeleteCardConfirmation(card, deleteButton);
+      if (card) openDeleteCardConfirmation(card, deleteButton);
     });
   }
 
-  function openAddPayment() {
-    if (!paymentModalRoot) return;
+  function detectCardBrand(digits) {
+    if (/^4/.test(digits)) return 'Visa';
+    if (/^(5[1-5]|2(2[2-9]|[3-6][0-9]|7[01]|720))/.test(digits)) return 'Mastercard';
+    if (/^3[47]/.test(digits)) return 'American Express';
+    if (/^(6011|65|64[4-9]|622)/.test(digits)) return 'Discover';
+    if (/^3(0[0-5]|[68])/.test(digits)) return 'Diners Club';
+    return '';
+  }
 
-    var previousFocus = document.activeElement;
+  function hasValidChecksum(digits) {
+    var sum = 0,
+        doubleDigit = false;
+    for (var index = digits.length - 1; index >= 0; index -= 1) {
+      var digit = Number(digits.charAt(index));
+      if (doubleDigit) {
+        digit *= 2;
+        if (digit > 9) digit -= 9;
+      }
+      sum += digit;
+      doubleDigit = !doubleDigit;
+    }
+    return sum % 10 === 0;
+  }
+
+  function openAddPayment() {
+    if (!paymentModalRoot || !walletReady || walletGrid.querySelectorAll('.credit-card').length >= 3) return;
+    var previousFocus = document.activeElement,
+        currentDate = new Date(),
+        minimumExpiry = currentDate.getFullYear() + '-' +
+          String(currentDate.getMonth() + 1).padStart(2, '0');
     paymentModalRoot.innerHTML =
       '<div class="modal-backdrop payment-backdrop">' +
         '<section class="profile-edit-dialog payment-dialog" role="dialog" aria-modal="true" aria-labelledby="payment-title" aria-describedby="payment-description">' +
           '<button class="close-button" type="button" aria-label="Cerrar ventana" data-payment-close>' + icon(I.close) + '</button>' +
           '<header class="profile-edit-header">' +
             '<span class="profile-edit-icon">' + icon('<path d="M3 7h18v10H3z"></path><path d="M3 11h18"></path>') + '</span>' +
-            '<div><span class="overline">PAGOS SEGUROS</span><h2 id="payment-title">Agregar método de pago</h2>' +
-              '<p id="payment-description">Ingresa los datos de tu tarjeta de crédito o débito.</p></div>' +
+            '<div><span class="overline">GESTIÓN DE TARJETAS</span><h2 id="payment-title">Agregar método de pago</h2>' +
+              '<p id="payment-description">Guarda los datos de referencia de tu tarjeta.</p></div>' +
           '</header>' +
           '<form id="payment-form">' +
             '<div class="profile-edit-fields payment-fields">' +
               '<label class="field-wide">Nombre del titular' +
-                '<input type="text" name="cardholder" autocomplete="cc-name" required minlength="2" placeholder="Como aparece en la tarjeta"></label>' +
+                '<input type="text" name="cardholder" autocomplete="cc-name" required minlength="2" maxlength="100" placeholder="Como aparece en la tarjeta"></label>' +
               '<label class="field-wide">Número de tarjeta' +
-                '<input type="text" name="card-number" inputmode="numeric" autocomplete="cc-number" required maxlength="23" pattern="[0-9 ]{12,23}" placeholder="0000 0000 0000 0000" aria-describedby="payment-number-help"></label>' +
+                '<input type="text" name="card-number" inputmode="numeric" autocomplete="off" required maxlength="23" pattern="[0-9 ]{12,23}" placeholder="0000 0000 0000 0000" aria-describedby="payment-number-help"></label>' +
               '<label>Vencimiento' +
-                '<input type="month" name="expiry" autocomplete="cc-exp" required></label>' +
-              '<label>Código de seguridad' +
-                '<input type="text" name="security-code" inputmode="numeric" autocomplete="cc-csc" required pattern="[0-9]{3,4}" maxlength="4" placeholder="CVV"></label>' +
+                '<input type="month" name="expiry" autocomplete="cc-exp" required min="' + minimumExpiry + '"></label>' +
             '</div>' +
-            '<p class="profile-edit-note" id="payment-number-help">Este prototipo solo muestra la tarjeta en esta pantalla. No guardamos los datos ni procesamos pagos.</p>' +
+            '<p class="profile-edit-note" id="payment-number-help">El número se usa solo para identificar la marca y los últimos cuatro dígitos en esta pantalla. Nunca se envía ni se guarda completo; tampoco solicitamos CVV. No se procesan pagos.</p>' +
+            '<p class="auth-error" data-payment-error role="alert" hidden></p>' +
             '<footer class="profile-edit-actions">' +
               '<button class="outline-button" type="button" data-payment-close>Cancelar</button>' +
-              '<button class="primary" type="submit">Agregar tarjeta</button>' +
+              '<button class="primary" type="submit">Guardar tarjeta</button>' +
             '</footer>' +
           '</form>' +
         '</section>' +
@@ -1055,10 +1425,13 @@
     var backdrop = paymentModalRoot.firstElementChild,
         form = backdrop.querySelector('#payment-form'),
         numberInput = form.elements['card-number'],
-        expiryInput = form.elements.expiry;
+        expiryInput = form.elements.expiry,
+        submitButton = form.querySelector('[type="submit"]'),
+        errorMessage = form.querySelector('[data-payment-error]');
 
     function close() {
       document.removeEventListener('keydown', onPaymentEscape);
+      numberInput.value = '';
       paymentModalRoot.innerHTML = '';
       if (previousFocus && previousFocus.focus) previousFocus.focus();
     }
@@ -1080,57 +1453,44 @@
     expiryInput.addEventListener('input', function () {
       expiryInput.setCustomValidity('');
     });
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
       var digits = numberInput.value.replace(/\s/g, ''),
           expiryParts = expiryInput.value.split('-'),
-          expiryDate = new Date(Number(expiryParts[0]), Number(expiryParts[1]), 1),
-          currentMonth = new Date();
+          expiryYear = Number(expiryParts[0]),
+          expiryMonth = Number(expiryParts[1]),
+          expiryDate = new Date(expiryYear, expiryMonth - 1, 1),
+          currentMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1),
+          brand = detectCardBrand(digits);
 
-      numberInput.setCustomValidity(digits.length >= 12 && digits.length <= 19 ? '' : 'Ingresa un número de tarjeta válido.');
-      expiryInput.setCustomValidity(expiryParts.length === 2 && expiryDate > new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1) ? '' : 'Elige una fecha de vencimiento futura.');
+      numberInput.setCustomValidity(
+        digits.length >= 12 && digits.length <= 19 && brand && hasValidChecksum(digits) ?
+          '' : 'Ingresa un número de tarjeta válido de una marca admitida.'
+      );
+      expiryInput.setCustomValidity(
+        expiryParts.length === 2 && expiryDate >= currentMonth ?
+          '' : 'Elige una fecha de vencimiento válida y no vencida.'
+      );
       if (!form.reportValidity()) return;
 
-      var card = document.createElement('article'),
-          brand = document.createElement('div'),
-          chip = document.createElement('span'),
-          brandName = document.createElement('b'),
-          cardNumber = document.createElement('p'),
-          details = document.createElement('div'),
-          holder = document.createElement('span'),
-          holderLabel = document.createElement('small'),
-          holderName = document.createTextNode(form.elements.cardholder.value.trim().toUpperCase()),
-          expiry = document.createElement('span'),
-          expiryLabel = document.createElement('small'),
-          expiryValue = document.createTextNode(expiryParts[1] + '/' + expiryParts[0].slice(-2)),
-          badge = document.createElement('em'),
-          brandText = digits.charAt(0) === '4' ? 'VISA' : (/^[25]/.test(digits) ? 'MASTERCARD' : 'TARJETA');
-
-      card.className = 'credit-card alternate';
-      brand.className = 'card-brand';
-      chip.className = 'chip';
-      brandName.textContent = brandText;
-      brand.appendChild(chip);
-      brand.appendChild(brandName);
-      cardNumber.textContent = '•••• •••• •••• ' + digits.slice(-4);
-      holderLabel.textContent = 'TITULAR';
-      holder.appendChild(holderLabel);
-      holder.appendChild(holderName);
-      expiryLabel.textContent = 'VENCE';
-      expiry.appendChild(expiryLabel);
-      expiry.appendChild(expiryValue);
-      details.appendChild(holder);
-      details.appendChild(expiry);
-      badge.textContent = walletGrid && walletGrid.querySelector('.credit-card') ? 'NUEVA' : 'PRINCIPAL';
-      card.appendChild(brand);
-      card.appendChild(cardNumber);
-      card.appendChild(details);
-      card.appendChild(badge);
-      card.appendChild(createCardDeleteButton(brandText, digits.slice(-4)));
-      if (addCardTile) addCardTile.parentNode.insertBefore(card, addCardTile);
-
-      close();
-      showToast('Método agregado', 'Tarjeta terminada en ' + digits.slice(-4) + ' disponible en esta pantalla.');
+      submitButton.disabled = true;
+      errorMessage.hidden = true;
+      try {
+        await window.apiRequest('POST', 'tarjetas', {
+          titular: form.elements.cardholder.value.trim(),
+          marca: brand,
+          ultimos_cuatro: digits.slice(-4),
+          mes_vencimiento: expiryMonth,
+          anio_vencimiento: expiryYear
+        }, 201);
+        close();
+        await loadWallet();
+        showToast('Método guardado', 'Tarjeta ' + brand + ' terminada en ' + digits.slice(-4) + ' guardada.');
+      } catch (error) {
+        errorMessage.textContent = error.apiMessage || error.message;
+        errorMessage.hidden = false;
+        submitButton.disabled = false;
+      }
     });
     form.elements.cardholder.focus();
   }
@@ -1138,4 +1498,6 @@
   addPaymentButtons.forEach(function (button) {
     button.addEventListener('click', openAddPayment);
   });
+  if (walletRetry) walletRetry.addEventListener('click', loadWallet);
+  loadWallet();
 })();

@@ -1,4 +1,7 @@
-__all__ = ["AutenticacionServicio", "CatalogoServicio", "ReservaServicio"]
+__all__ = [
+    "AutenticacionServicio", "CatalogoServicio", "PerfilServicio",
+    "ReservaServicio", "TarjetaServicio",
+]
 
 
 def __getattr__(nombre):
@@ -9,7 +12,13 @@ def __getattr__(nombre):
     if nombre == "CatalogoServicio":
         from .catalogo_servicio import CatalogoServicio
         return CatalogoServicio
+    if nombre == "PerfilServicio":
+        from .perfil_servicio import PerfilServicio
+        return PerfilServicio
     if nombre == "ReservaServicio":
         from .reserva_servicio import ReservaServicio
         return ReservaServicio
+    if nombre == "TarjetaServicio":
+        from .tarjeta_servicio import TarjetaServicio
+        return TarjetaServicio
     raise AttributeError(nombre)

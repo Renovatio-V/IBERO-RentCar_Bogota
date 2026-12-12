@@ -2,7 +2,7 @@ from datetime import date
 
 from ..modelos import EstadoReserva, Reserva, RolUsuario
 from ..repositorios import ReservaRepositorio, UsuarioRepositorio, VehiculoRepositorio
-from .excepciones import NoEncontradoError, ValidacionError
+from .excepciones import ConflictoError, NoEncontradoError, ValidacionError
 
 
 class ReservaServicio:
@@ -58,4 +58,34 @@ class ReservaServicio:
         return self.reservas.crear(reserva)
 
     def listar_por_cliente(self, cliente_id: int) -> list[Reserva]:
+        self.reservas.activar_confirmadas_vigentes(cliente_id, date.today())
         return self.reservas.listar_por_cliente(cliente_id)
+
+    def finalizar(self, cliente_id: int, reserva_id: int) -> Reserva:
+        reserva = self.reservas.obtener_por_id(reserva_id)
+        if not reserva or reserva.cliente_id != cliente_id:
+            raise NoEncontradoError("No se encontró la reserva.")
+        if reserva.estado != EstadoReserva.EN_CURSO:
+            raise ConflictoError("Solo puedes finalizar un alquiler que está en curso.")
+
+        finalizada = self.reservas.finalizar_en_curso(reserva_id, cliente_id)
+        if not finalizada:
+            raise ConflictoError("El alquiler ya no está en curso.")
+        return finalizada
+
+    def cancelar(self, cliente_id: int, reserva_id: int) -> Reserva:
+        reserva = self.reservas.obtener_por_id(reserva_id)
+        if not reserva or reserva.cliente_id != cliente_id:
+            raise NoEncontradoError("No se encontró la reserva.")
+        if reserva.estado not in {
+            EstadoReserva.PENDIENTE,
+            EstadoReserva.CONFIRMADA,
+        }:
+            raise ConflictoError(
+                "Solo puedes cancelar una reserva pendiente o confirmada."
+            )
+
+        cancelada = self.reservas.cancelar_proxima(reserva_id, cliente_id)
+        if not cancelada:
+            raise ConflictoError("La reserva ya no se puede cancelar.")
+        return cancelada

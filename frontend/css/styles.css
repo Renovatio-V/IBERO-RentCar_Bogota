@@ -198,6 +198,9 @@ a{text-decoration:none;color:inherit}
 .history-list article.completed-trip{cursor:pointer;transition:border-color .18s,background-color .18s}
 .history-list article.completed-trip:hover{background:#272824;border-color:#55564e}
 .history-list article.completed-trip:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.history-list article.upcoming-trip{cursor:pointer;transition:border-color .18s,background-color .18s}
+.history-list article.upcoming-trip:hover{background:#272824;border-color:#7c6f32}
+.history-list article.upcoming-trip:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 .trip-summary-backdrop[hidden]{display:none}
 .trip-summary-dialog{background:var(--panel);border:1px solid #62572f;border-radius:1.15rem;width:min(620px,96vw);max-height:92vh;padding:1.75rem;position:relative;overflow-y:auto;box-shadow:0 35px 100px #0000008c;animation:trip-summary-pop .24s cubic-bezier(.2,.8,.2,1)}
 .trip-summary-header{background:radial-gradient(ellipse at 100% 0,#ffdb3224,transparent 58%),linear-gradient(135deg,#302e20,#242520 72%);border:1px solid #554b2a;border-radius:1rem;align-items:center;gap:1rem;width:100%;margin:0 0 1rem;padding:1rem;display:flex}
@@ -226,6 +229,9 @@ a{text-decoration:none;color:inherit}
 .trip-summary-footer{border-top:1px solid var(--line);justify-content:space-between;align-items:center;gap:1rem;margin-top:1.2rem;padding-top:1rem;display:flex}
 .trip-summary-footer p{color:var(--muted);font-size:.62rem}
 .trip-summary-footer .outline-button{color:var(--text);background:#292a27;border:1px solid #4a4b46;border-radius:.6rem;padding:.65rem 1rem;font-size:.7rem;font-weight:700}
+.trip-summary-cancel{color:#fff;background:#9c352b;border:1px solid #c34a3d;border-radius:.6rem;padding:.65rem 1rem;font-size:.7rem;font-weight:800}
+.trip-summary-cancel:hover{background:#b43e33}
+.trip-summary-cancel:disabled{cursor:wait;opacity:.65}
 .trip-summary-footer button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 @keyframes trip-summary-pop{from{opacity:0;transform:translateY(10px)scale(.97)}to{opacity:1;transform:translateY(0)scale(1)}}
 @media (width<=560px){
@@ -373,7 +379,15 @@ a{text-decoration:none;color:inherit}
 }
 
 /* Trips visual hierarchy */
+.active-rental-section{margin-bottom:2.5rem}
+.active-rental-heading{border-left:3px solid var(--yellow);margin-bottom:1rem;padding-left:1rem}
+.active-rental-heading h2{font-size:1.35rem}
 .current-rental .rental-car{height:clamp(340px,27vw,400px)}
+.current-rental{border-color:#ffdb3270;box-shadow:0 16px 40px #ffdb3210}
+.current-rental .rental-top{background:linear-gradient(100deg,#ffdb3210,transparent 70%)}
+.current-rental .rental-actions{align-items:center;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;padding:1rem 1.4rem}
+.current-rental .rental-actions p{color:var(--muted);flex:1;font-size:.78rem;line-height:1.5;margin:0;min-width:15rem}
+.current-rental .rental-actions button{align-items:center;display:inline-flex;gap:.5rem;justify-content:center;white-space:nowrap}
 .current-rental .rental-stats span{font-size:.68rem}
 .current-rental .rental-stats b{font-size:.85rem}
 .current-rental .time-left span{font-size:.62rem}
@@ -383,12 +397,21 @@ a{text-decoration:none;color:inherit}
   .current-rental .rental-car{height:280px}
 }
 @media (width<=560px){
+  .active-rental-section{margin-bottom:2rem}
+  .active-rental-heading h2{font-size:1.15rem}
+  .current-rental .rental-actions{align-items:stretch;padding:1rem}
+  .current-rental .rental-actions p{min-width:0}
+  .current-rental .rental-actions button{width:100%}
   .current-rental .rental-car{height:230px}
 }
 
 /* Wallet visual hierarchy */
 .wallet-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:816px}
 .wallet-grid .credit-card,.wallet-grid .add-card{min-height:220px}
+.wallet-state-message{max-width:816px;color:#a7a8a2;font-size:.85rem;line-height:1.5}
+.wallet-grid .add-card[hidden]{display:none}
+.wallet-grid .add-card:disabled,#add-card:disabled{cursor:not-allowed;opacity:.55}
+.transaction-list[aria-live]{min-height:1px}
 .secure-note{max-width:816px}
 .transaction-list article b{font-size:.82rem}
 .transaction-list p{font-size:.68rem}

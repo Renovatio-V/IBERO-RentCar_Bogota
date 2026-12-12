@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from .conexion import ConexionBD
 from .repositorio import (
     PagoRepositorio,
+    PerfilRepositorio,
     ReservaRepositorio,
     UsuarioRepositorio,
     VehiculoRepositorio,
@@ -32,6 +33,7 @@ def cargar_datos_ejemplo(conexion: ConexionBD) -> None:
     usuarios = UsuarioRepositorio(conexion)
     reservas = ReservaRepositorio(conexion)
     pagos = PagoRepositorio(conexion)
+    perfiles = PerfilRepositorio(conexion)
 
     if not vehiculos.listar():
         for datos in VEHICULOS:
@@ -47,6 +49,14 @@ def cargar_datos_ejemplo(conexion: ConexionBD) -> None:
         admin = Administrador(nombre="Administrador RENTCAR", email="admin@rentcar.co")
         admin.establecer_contrasena("admin2026")
         usuarios.crear(admin)
+
+    for usuario in usuarios.listar():
+        if usuario.email == "camila@email.com":
+            perfiles.inicializar_si_no_existe(
+                usuario.id, "CC", "Bogotá, Colombia"
+            )
+        else:
+            perfiles.inicializar_si_no_existe(usuario.id)
 
     if not reservas.listar():
         camila = usuarios.obtener_por_email("camila@email.com")
@@ -69,5 +79,6 @@ def cargar_datos_ejemplo(conexion: ConexionBD) -> None:
                 pago = Pago(
                     reserva_id=reserva.id, valor=reserva.total_estimado,
                     metodo=MetodoPago.TARJETA, estado=EstadoPago.APROBADO,
+                    marca_tarjeta="Visa", ultimos_cuatro="4242",
                 )
                 pagos.crear(pago)

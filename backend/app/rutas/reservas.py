@@ -9,6 +9,7 @@ from ..repositorios import (
 )
 from ..servicios import ReservaServicio
 from ..servicios.excepciones import (
+    ConflictoError,
     DisponibilidadError,
     NoEncontradoError,
     ValidacionError,
@@ -63,3 +64,29 @@ def crear_reserva():
         return jsonify(error=str(error)), 404
 
     return jsonify(mensaje="Reserva confirmada", reserva=serializar(reserva)), 201
+
+
+@bp.post("/<int:reserva_id>/finalizar")
+@login_requerido
+def finalizar_reserva(reserva_id: int):
+    try:
+        reserva = servicio_reservas().finalizar(g.usuario.id, reserva_id)
+    except ConflictoError as error:
+        return jsonify(error=str(error)), 409
+    except NoEncontradoError as error:
+        return jsonify(error=str(error)), 404
+
+    return jsonify(mensaje="Alquiler finalizado", reserva=serializar(reserva))
+
+
+@bp.post("/<int:reserva_id>/cancelar")
+@login_requerido
+def cancelar_reserva(reserva_id: int):
+    try:
+        reserva = servicio_reservas().cancelar(g.usuario.id, reserva_id)
+    except ConflictoError as error:
+        return jsonify(error=str(error)), 409
+    except NoEncontradoError as error:
+        return jsonify(error=str(error)), 404
+
+    return jsonify(mensaje="Reserva cancelada", reserva=serializar(reserva))
